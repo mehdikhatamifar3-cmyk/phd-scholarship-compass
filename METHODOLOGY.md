@@ -1,6 +1,8 @@
-# Two-stage planning model — version 3.6
+# Two-stage planning model — version 3.7
 
 Source review: 9 December 2026.
+
+Version 3.7 changes only answer readability: overflowing native dropdown labels and selected values scroll on desktop hover; single-choice answers wrap for keyboard/touch/reduced-motion use, with a full-answer preview where needed. Native option codes, candidate data, question wording, weights, calculations and suggested actions are unchanged.
 
 ## Card navigation
 

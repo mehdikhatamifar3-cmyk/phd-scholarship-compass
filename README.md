@@ -4,7 +4,7 @@ A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatami
 
 ## Install this update
 
-This cumulative update ZIP contains **only files changed or added since version 3.3**, including the recent photo, button and larger-card updates. It can be installed over versions 3.3–3.5. Extract its contents over your existing app/repository root, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones, including `compass/portrait_data.py`. Keep the existing `requirements.txt` and other files. The photo no longer requires a static-file route or a separate image upload. Deploy or rerun the updated app, then refresh the page.
+This cumulative update ZIP contains **only files changed or added since version 3.3**, including the recent photo, button, larger-card and typography updates. It can be installed over versions 3.3–3.6. Extract its contents over your existing app/repository root, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones, including `compass/portrait_data.py` and `compass/dropdown.js`. Keep the existing `requirements.txt` and other files. The photo no longer requires a static-file route or a separate image upload. Deploy or rerun the updated app, then refresh the page.
 
 Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
@@ -86,6 +86,12 @@ python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
+## Reading long answers
+
+On a desktop, hover over a clipped dropdown answer or selected answer to let its text glide horizontally. It pauses at each end and returns to the beginning when the pointer leaves. Short answers stay still. The dropdown uses the app's cream background, dark text and blue focus highlight.
+
+Single-choice menus wrap their answers onto multiple lines on phones, with keyboard navigation, or when reduced motion is enabled. Focusing a clipped selected answer with the keyboard or on a touch device shows its full text in a small preview. Escape dismisses the preview. Multi-select menus retain their native row layout and provide a preview of a clipped active choice for keyboard/touch use. Native typing, arrow keys, selection and scoring remain in place.
+
 ## Save and reopen
 
 After opening any card, the bottom expander exports and restores a JSON profile. Data remains in the app session unless downloaded; there is no database or external AI call. The hosting provider handles normal connection/session data. Current exports use schema 3. Original detailed profiles can restore their scholarship choices. Version-2 profiles keep the enquiry and project details; their four broad self-ratings are cleared because they cannot establish the detailed answers.
@@ -99,6 +105,7 @@ After opening any card, the bottom expander exports and restores a JSON profile.
 - `compass/portrait_data.py`: the embedded display-size JCU portrait.
 - `compass/deck.js` and `compass/deck.css`: the animated cards, routing events, keyboard behaviour and responsive card layout.
 - `compass/ring.js` and `compass/ring.css`: the two ring modes and interactions.
+- `compass/dropdown.js`: native answer hover scrolling and full-text previews.
 - `compass/style.css` and `.streamlit/config.toml`: the five-colour visual design.
 
 The personal enquiry stage remains separate from the restored scholarship questionnaire. Informational prompts point candidates to JCU's website. See `METHODOLOGY.md` for the original planning calculation and its assumptions.

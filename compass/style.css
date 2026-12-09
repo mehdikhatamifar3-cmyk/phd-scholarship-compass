@@ -45,6 +45,20 @@ input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),select,texta
 [data-testid="stExpander"]{background:#ffffffcc;border-radius:10px;color:#183e57;}
 [data-testid="stExpander"] summary p{font-size:var(--type-body);line-height:1.45;font-weight:600;}
 [role="option"],[role="option"] span{font-size:var(--type-body)!important;line-height:1.5!important;white-space:normal;overflow-wrap:anywhere;}
+/* Streamlit's inner option label otherwise clips long answers even when the
+   option itself wraps. Wrapped text is also the no-motion/touch fallback. */
+[role="listbox"]:not([aria-multiselectable="true"]) [role="option"]{height:auto!important;min-height:2.5rem;display:block!important;padding:.35rem .4rem!important;}
+[role="listbox"]:not([aria-multiselectable="true"]) [role="option"] [data-item-hl]{display:block!important;height:auto!important;min-height:1.75rem;white-space:normal!important;overflow-wrap:anywhere!important;min-width:0;max-width:100%;}
+.compass-answer-options [role="option"] [data-item-hl]{color:#183e57!important;background:transparent!important;}
+:is([data-testid="stSelectboxVirtualDropdown"],[data-testid="stMultiSelectDropdown"]):has(.compass-answer-options),.compass-answer-options{background:#fffdf8!important;color:#183e57!important;}
+.compass-answer-options [role="option"][aria-selected="true"] [data-item-hl]{background:#fff0e8!important;}
+.compass-answer-options [role="option"][data-focused="true"] [data-item-hl]{background:#e4f4fa!important;box-shadow:inset 0 0 0 2px #0067AD;}
+.st-key-dropdown_support,[data-testid="stLayoutWrapper"]:has(>.st-key-dropdown_support){display:none;}
+.compass-full-answer{position:fixed;box-sizing:border-box;z-index:1000000;pointer-events:none;margin:0;padding:.65rem .8rem;border:1px solid #bacbd4;border-top:3px solid var(--orange);border-radius:9px;background:#fffdf8;color:#183e57;box-shadow:0 8px 24px #0003;font:400 var(--type-body)/1.5 var(--font-ui);white-space:normal;overflow-wrap:anywhere;max-width:calc(100vw - 24px);}
+.compass-full-answer[hidden]{display:none;}
+@media(hover:hover) and (pointer:fine) and (min-width:721px) and (prefers-reduced-motion:no-preference){
+ .compass-answer-options:not(.compass-keyboard-options) [role="option"] [data-item-hl]{white-space:nowrap!important;overflow:hidden!important;overflow-wrap:normal!important;text-overflow:clip!important;}
+}
 [data-testid="stCode"] pre,[data-testid="stCode"] code{font-size:var(--type-small)!important;line-height:1.6!important;}
 .st-key-progress_tools{max-width:720px;margin:2rem auto 0;}
 .st-key-progress_tools [data-testid="stExpander"]{background:#23272a;color:#d4dfe5;border-color:#ffffff26;}

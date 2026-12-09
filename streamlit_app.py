@@ -109,6 +109,10 @@ ring=st.components.v2.component('khatamifar_candidate_ring',html='<div id="compa
 
 deck=st.components.v2.component('khatamifar_journey_deck',html='<div id="journey-deck-root"></div>',css=(ASSETS/'deck.css').read_text(),js=(ASSETS/'deck.js').read_text())
 
+dropdown_readability=st.components.v2.component('khatamifar_dropdown_readability',html='<span id="dropdown-support" aria-hidden="true"></span>',js=(ASSETS/'dropdown.js').read_text())
+with st.container(key='dropdown_support'):
+    dropdown_readability(key='dropdown_readability')
+
 navigation_class='site-nav landing-nav' if st.session_state.selected_stage is None else 'site-nav'
 st.markdown(f'<nav class="{navigation_class}" aria-label="Main navigation"><span class="wordmark">MEHDI<span class="wordmark-dot"></span>JCU</span><a href="{PROFILE}" target="_blank" rel="noopener noreferrer">Research profile ↗</a></nav><h1 class="visually-hidden">PhD opportunities with {escape(NAME)}</h1>',unsafe_allow_html=True)
 

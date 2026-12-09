@@ -1,4 +1,4 @@
-# Version 3.6 validation
+# Version 3.7 validation
 
 Checked 10 December 2026 with Python 3.12.16, Streamlit 1.68.0 and headless Chromium 158.
 
@@ -8,6 +8,12 @@ Checked 10 December 2026 with Python 3.12.16, Streamlit 1.68.0 and headless Chro
 - 15 JavaScript DOM checks for all three cards, the visible supervisor identity and portrait, front/back accessibility state, opening, switching, returning home, Escape and focus restoration, score previews, the orange ring scale, unanswered versus answered-zero areas, completion ticks, retained dial nodes and keyboard/click navigation.
 
 **Real-browser workflow checks also passed:**
+
+- A long single-choice answer scrolled all the way to its final characters on desktop hover. Leaving the row reset it to the start; a short answer stayed still. The selected answer box also scrolled on hover without changing its value.
+- Keyboard navigation wrapped all single-choice answers with no clipped rows. A clipped selected answer showed its complete text in a viewport-contained preview with an `aria-describedby` association. Escape dismissed the preview, including after the native menu returned focus to the input.
+- On a 390 px touch viewport and with reduced motion enabled, long single-choice answers wrapped across multiple lines and did not animate. Row and label heights were checked against their full content heights. Menus use a cream background, dark text and a blue focus highlight instead of inheriting the charcoal page background.
+- A separate touch/keyboard check confirmed the full-text preview for an overflowing research-topic choice in the native virtual multi-select menu, without changing its fixed row layout.
+- Choosing a long answer still updated the live scholarship ring; restoring the unanswered choice restored the original state. Repeated selections and reruns left one enhancement instance. All checks below also passed with the enhancement mounted.
 
 - The landing page shows the slim navigation and three larger cards, without the hero, repeated research tagline, bottom card hint, progress tools or footer. The blue supervisor card displays the full name, role, affiliation and bundled portrait.
 - At 1440 × 1050, the landing cards measured approximately 397 px wide and 624 px tall; all three fit above the bottom of the viewport. Their width increased from approximately 318 px in version 3.4.
@@ -36,4 +42,4 @@ Desktop landing/open-workspace, phone and tablet layouts were visually inspected
 
 No actual GitHub/Streamlit deployment or Outlook send was performed. The corrected mailto encoding and original scoring rules are retained. Software checks do not verify a candidate's claims or predict scholarship outcomes.
 
-The release ZIP is a cumulative update containing only files added or changed since version 3.3, preserving repository-relative paths and including the recent fixes. The palette values, score-ring calculation, scoring model, candidate data and production dependencies are unchanged. Shared typography, readable form sizing and opened-page perforations are updated. Include `compass/portrait_data.py` when deploying; no static-file setup is required for the photo.
+The release ZIP is a cumulative update containing only files added or changed since version 3.3, preserving repository-relative paths and including the recent fixes. Source hashes confirm that version 3.7 does not change the scoring model, candidate data, email encoding, card/ring assets or production dependencies from version 3.6. Shared typography and opened-page perforations are retained. Include both `compass/dropdown.js` and `compass/portrait_data.py` when deploying; no new dependencies or static-file setup are required. Replaying the cumulative ZIP over version 3.3 reproduces every current source file.

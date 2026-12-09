@@ -11,6 +11,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from dropdown_checks import check_dropdowns
 
 def main():
     from playwright.sync_api import sync_playwright, expect
@@ -185,6 +186,7 @@ def main():
                 expect(page.get_by_role('combobox',name='Your qualification and research background')).to_be_visible()
                 page.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                 page.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
+                check_dropdowns(page,capture)
                 choose_option(page,'Which recent academic performance band fits your record?','75–84% — assessed or suitable percentage scale')
                 expect(page.locator('.centre-score')).not_to_have_text('Start here',timeout=15000)
                 score=page.locator('.centre-score').text_content()
@@ -227,6 +229,7 @@ def main():
                 mobile.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
                 mobile.wait_for_timeout(800)
                 ticket_edges(mobile,'scholarship')
+                check_dropdowns(mobile,capture,mode='touch')
                 capture(mobile,'mobile_scholarship_final')
                 no_overflow(mobile)
                 mobile_dial=mobile.locator('.score-dial').bounding_box()
@@ -298,11 +301,14 @@ def main():
                     large.close()
                 assert mobile.locator('[data-testid="stException"]').count()==0
                 assert page.locator('[data-testid="stException"]').count()==0
-                reduced=browser.new_page(viewport={'width':1000,'height':800},reduced_motion='reduce')
+                reduced=browser.new_page(viewport={'width':1440,'height':1050},reduced_motion='reduce')
                 reduced.goto(url)
                 reduced.locator('.path-deck').wait_for(timeout=25000)
                 duration=reduced.locator('.card-front').first.evaluate('e=>getComputedStyle(e).transitionDuration')
                 assert duration=='0s'
+                reduced.get_by_role('button',name='Open scholarship preparation',exact=True).click()
+                reduced.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
+                check_dropdowns(reduced,capture,mode='reduced_motion')
                 assert not errors,errors
                 browser.close()
                 print(json.dumps({'landing_cards':3,'minimal_landing':True,'desktop_card_width':round(closed_width),'desktop_card_height':round(landing_height),'profile_links_and_embedded_portrait':True,'static_serving_disabled':True,'different_host_theme':True,'deployment_base_path':args.base_path,'button_palette':'orange and blue','fit_summary_chips':False,'cfd_icon':True,'about_has_no_score':True,'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'desktop_type_px':desktop_type,'mobile_type_px':mobile_type,'text_200_percent_widths':enlarged,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
