@@ -1,6 +1,7 @@
 export default function ({ parentElement, data, setTriggerValue }) {
   const root = parentElement.querySelector('#compass-ring');
   const isFit = data.mode === 'fit';
+  const view = ['dial','areas'].includes(data.view) ? data.view : 'complete';
   const ns = 'http://www.w3.org/2000/svg';
   const grey = '#dce1e3';
   const clamp = value => Math.max(0, Math.min(1, value));
@@ -42,11 +43,12 @@ export default function ({ parentElement, data, setTriggerValue }) {
     return `M ${a[0]} ${a[1]} A ${outer} ${outer} 0 ${large} 1 ${b[0]} ${b[1]} L ${c[0]} ${c[1]} A ${inner} ${inner} 0 ${large} 0 ${d[0]} ${d[1]} Z`;
   }
 
-  const signature = JSON.stringify([isFit, data.areas.map(a => [a.id, a.maximum])]);
+  const signature = JSON.stringify([isFit, view, data.areas.map(a => [a.id, a.maximum])]);
   let ui = root._ring;
   if (!ui || ui.signature !== signature) {
     root.replaceChildren();
     root.dataset.mode = isFit ? 'fit' : 'scholarship';
+    root.dataset.view = view;
     const heading = html('div', 'ring-eyebrow');
     const figure = html('div', 'ring-figure');
     const svg = node('svg', {viewBox: '0 0 480 480', class: 'score-dial', role: 'group',
@@ -124,7 +126,15 @@ export default function ({ parentElement, data, setTriggerValue }) {
     const note = html('p', 'ring-note');
     const status = html('div', 'ring-status');
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
-    root.append(heading, figure, progress, nav, scale, note, status);
+    if (view === 'dial') {
+      root.append(heading, figure, progress, status);
+    } else if (view === 'areas') {
+      const key = html('div', 'ring-key');
+      key.append(note, scale);
+      root.append(nav, key);
+    } else {
+      root.append(heading, figure, progress, nav, scale, note, status);
+    }
     ui = root._ring = {signature, heading, sectors, ticks, kicker, score, detail, progress, note, status};
   }
   ui.trigger = setTriggerValue;
@@ -171,7 +181,9 @@ export default function ({ parentElement, data, setTriggerValue }) {
   ui.score.classList.toggle('is-empty', !data.started);
   ui.detail.textContent = data.started ? (isFit ? 'preferences described' : 'out of 100 · indicative') : 'Choose an area';
   ui.progress.textContent = `${data.answered} / ${data.total} ${isFit ? 'areas' : 'questions'} explored`;
-  ui.note.textContent = 'Grey = unanswered. Deeper orange = stronger preparation. ' + (isFit ? 'A conversation starter.' : 'An informal estimate, not a JCU score.');
+  ui.note.textContent = view === 'areas'
+    ? 'Choose an area to open its questions. Grey means unanswered.'
+    : 'Grey = unanswered. Deeper orange = stronger preparation. ' + (isFit ? 'A conversation starter.' : 'An informal estimate, not a JCU score.');
   const announcement = `${isFit ? 'Research fit' : 'Scholarship preparation'}: ${ui.score.textContent}. ${ui.progress.textContent}.`;
   if (ui.status.textContent !== announcement) ui.status.textContent = announcement;
 }

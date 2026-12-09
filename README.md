@@ -4,7 +4,7 @@ A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatami
 
 ## Install this update
 
-This cumulative update ZIP contains **only files changed or added since version 3.3**, including the recent photo, button, larger-card and typography updates. It can be installed over versions 3.3–3.6. Extract its contents over your existing app/repository root, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones, including `compass/portrait_data.py` and `compass/dropdown.js`. Keep the existing `requirements.txt` and other files. The photo no longer requires a static-file route or a separate image upload. Deploy or rerun the updated app, then refresh the page.
+This cumulative update ZIP contains **only files changed or added since version 3.3**, including the recent portrait, typography and dropdown improvements. It can be installed over versions 3.3–3.7. Extract its contents over your existing app/repository root, preserving the `compass/`, `static/` and `tests/` paths. Replace matching files and add the new ones, including **`static/jcu_campus.webp`**, `compass/portrait_data.py` and `compass/dropdown.js`. Keep the existing `requirements.txt` and other files. Both photographs work without a static-file route. Deploy or rerun the updated app, then refresh the page.
 
 Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
@@ -13,6 +13,8 @@ Commit the changed files to GitHub. Streamlit Community Cloud will pick up the r
 Choose **Meet Dr Khatamifar**, **PhD with me** or **Scholarship preparation**. The selected card flips and expands; the other two park in a compact side column. On phones they become two navigation buttons above the open card, stacking on very narrow screens or with enlarged text. Click a parked card to switch, or **All paths** to return. Answers are retained between all three choices.
 
 The landing page contains a slim navigation bar and three larger cards. The large hero heading, introduction, repeated research tagline and bottom card hint have been removed. Desktop cards use a wider landing canvas and larger portraits/icons; phones retain a full-width stacked layout. A screen-reader heading supplies the page title without adding visible copy. Save/reopen controls and the footer appear after a card is opened.
+
+The supplied JCU campus photograph forms the landing-page backdrop. A charcoal gradient keeps the navigation clear, reveals the architecture around and below the cards, and fades the lower edge. The cards stay opaque and use their existing colours and typography. Opened pages return to the charcoal background, and the photograph returns with All paths. The original WebP is bundled unchanged in `static/jcu_campus.webp` and embedded as a CSS data URI at runtime, so no external image host or static-serving setting is needed.
 
 ### Meet Dr Khatamifar
 
@@ -32,6 +34,8 @@ A three-step enquiry check covers research interests, technical skills and quali
 - An English proficiency certificate meeting JCU's current requirement, or a confirmed JCU exemption.
 
 The eight-segment ring shows preferences described in the candidate's self-report. Unanswered areas are light grey. Answered areas use a single orange scale, from pale peach for developing preparation to deep orange for stronger preparation. It is not an admission score. Clicking a segment opens the relevant step. Suggestions appear in a compact expander.
+
+The questions and large dial sit side by side on wide screens. The eight preparation areas span the page below them, arranged in four columns on desktop and fewer columns when space is limited. This avoids a tall legend in the narrow dial column and the empty space beneath the questions. Both the dial sectors and the full-width overview open the corresponding questions. Step-specific coaching stays below the form; the contact section follows the overview and perforated divider.
 
 The email button prepares an editable enquiry to **mehdi.khatamifar2@jcu.edu.au**, summarising the actual selections and requesting a discussion/online interview. It uses `%20` for spaces and encoded CRLF line endings, so Outlook does not display form-style `+` separators. It does not send email, attach documents or book a meeting. Contact remains available when a candidate has gaps to discuss. The publication field is labelled **Number of published journal papers**.
 
@@ -103,6 +107,7 @@ After opening any card, the bottom expander exports and restores a JSON profile.
 - `streamlit_app.py`: the three-card navigation and two assessment stages.
 - `compass/supervisor.py`: the short biography, role, affiliation, research themes and portrait helper.
 - `compass/portrait_data.py`: the embedded display-size JCU portrait.
+- `static/jcu_campus.webp`: the original supplied campus photo used by the landing backdrop.
 - `compass/deck.js` and `compass/deck.css`: the animated cards, routing events, keyboard behaviour and responsive card layout.
 - `compass/ring.js` and `compass/ring.css`: the two ring modes and interactions.
 - `compass/dropdown.js`: native answer hover scrolling and full-text previews.

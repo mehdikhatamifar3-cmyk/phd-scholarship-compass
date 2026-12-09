@@ -61,6 +61,35 @@ def main():
         dial=page.locator('.score-dial').bounding_box()
         readout=page.locator('.dial-readout').bounding_box()
         assert readout['height']<=dial['width']*214/480+3,{'dial':dial,'readout':readout}
+    def fit_composition(page):
+        overview=page.locator('.st-key-fit_overview')
+        assert page.locator('.st-key-fit_ring_dock .ring-nav').count()==0
+        assert overview.locator('.area-button').count()==8
+        assert overview.locator('.score-dial,.dial-readout').count()==0
+        assert page.locator('.score-dial').count()==1
+        panel=page.locator('.st-key-fit_workspace').bounding_box()
+        form=page.locator('.st-key-fit_questions').bounding_box()
+        dial=page.locator('.st-key-fit_ring_dock').bounding_box()
+        box=overview.bounding_box()
+        assert box['width']>=panel['width']-65,{'panel':panel,'overview':box}
+        assert box['y']>=max(form['y']+form['height'],dial['y']+dial['height'])-2
+        if page.viewport_size['width']>=1100:
+            assert box['y']-(form['y']+form['height'])<150,{'form':form,'overview':box}
+            buttons=overview.locator('.area-button')
+            assert abs(buttons.nth(0).bounding_box()['y']-buttons.nth(3).bounding_box()['y'])<2
+            assert buttons.nth(4).bounding_box()['y']>buttons.nth(0).bounding_box()['y']
+        return round(box['y']-(form['y']+form['height']),1)
+    def campus_background(page):
+        page.locator('.landing-nav').wait_for(timeout=20000)
+        page.wait_for_function('''() => getComputedStyle(document.querySelector('[data-testid="stAppViewContainer"]')).backgroundImage.includes('data:image/webp;base64,')''',timeout=20000)
+        dimensions=page.locator('[data-testid="stAppViewContainer"]').evaluate('''async e=>{
+            const css=getComputedStyle(e).backgroundImage;
+            const match=css.match(/url\\("?(data:image\\/webp;base64,[^"\\)]+)/);
+            if(!match) throw new Error('Campus background missing');
+            const image=new Image();image.src=match[1];await image.decode();
+            return [image.naturalWidth,image.naturalHeight];
+        }''')
+        assert dimensions==[1360,766],dimensions
     def choose_option(page,name,option):
         page.wait_for_timeout(800)  # Complete the 700 ms card/layout transition.
         field=page.get_by_role('combobox',name=name,exact=True)
@@ -143,6 +172,7 @@ def main():
                 assert page.locator('.card-portrait').evaluate('e=>e.naturalWidth>0')
                 assert page.locator('.card-portrait').get_attribute('src').startswith('data:image/jpeg;base64,')
                 assert page.locator('.cfd-symbol [data-icon="cfd-flow"]').count()==1
+                campus_background(page)
                 capture(page,'desktop_landing_final')
                 page.get_by_role('button',name='Meet Dr Khatamifar',exact=True).click()
                 profile_check(page)
@@ -158,6 +188,8 @@ def main():
                 assert open_width>closed_width and parked_width<closed_width
                 parked_cards_fit(page)
                 page.locator('.score-dial').wait_for()
+                assert page.locator('[data-testid="stAppViewContainer"]').evaluate('e=>getComputedStyle(e).backgroundImage')=='none'
+                fit_form_gap=fit_composition(page)
                 fit_geometry=dial_geometry(page,'right')
                 assert page.locator('.ring-sector[data-answered="false"]').count()==8
                 capture(page,'desktop_fit_grey')
@@ -184,6 +216,10 @@ def main():
                 expect(page.get_by_role('combobox',name='Your experience with CFD')).to_be_visible()
                 page.locator('button.area-button[data-area="degree"]').click()
                 expect(page.get_by_role('combobox',name='Your qualification and research background')).to_be_visible()
+                page.locator('.st-key-fit_overview button[data-area="papers"]').click()
+                expect(page.get_by_role('spinbutton',name='Number of published journal papers',exact=True)).to_be_visible()
+                page.locator('.st-key-fit_overview button[data-area="degree"]').click()
+                expect(page.get_by_role('combobox',name='Your qualification and research background')).to_have_value("Research master's")
                 page.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                 page.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
                 check_dropdowns(page,capture)
@@ -207,6 +243,7 @@ def main():
                 capture(page,'desktop_fit_final')
                 page.get_by_role('button',name='Back to all cards',exact=True).click()
                 expect(page.locator('.path-deck')).to_have_attribute('data-active','home')
+                campus_background(page)
                 page.get_by_role('button',name='Open scholarship preparation',exact=True).focus()
                 page.keyboard.press('Enter')
                 page.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
@@ -217,6 +254,7 @@ def main():
                 mobile.on('pageerror',lambda e:errors.append(str(e)))
                 mobile.goto(url)
                 mobile.locator('.path-deck').wait_for(timeout=25000)
+                campus_background(mobile)
                 readable_cards(mobile)
                 capture(mobile,'mobile_landing_final')
                 mobile.get_by_role('button',name='Meet Dr Khatamifar',exact=True).click()
@@ -241,6 +279,7 @@ def main():
                 ticket_edges(mobile,'fit')
                 no_overflow(mobile)
                 mobile_type=type_sizes(mobile)
+                fit_composition(mobile)
                 capture(mobile,'mobile_fit_final')
                 tablet=browser.new_page(viewport={'width':900,'height':1100})
                 tablet.goto(url)

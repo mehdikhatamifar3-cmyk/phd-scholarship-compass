@@ -1,6 +1,6 @@
 #journey-deck-root{container-type:inline-size;container-name:journey;--orange:#F5542E;--yellow:#F2C327;--green:#008B6E;--cyan:#00AEDE;--blue:#0067AD;font-family:var(--font-ui,var(--st-font,Arial,sans-serif));font-size:var(--type-body,1rem);line-height:1.6;padding:20px 9px 26px;color:#20262a;perspective:1800px;}
 .path-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1160px;margin:0 auto;transition:grid-template-columns .7s cubic-bezier(.22,.75,.2,1),max-width .7s;perspective:1800px;align-items:stretch;}
-.path-deck[data-active="home"]{max-width:1320px;gap:28px;}
+.path-deck[data-active="home"]{max-width:1320px;gap:28px;padding-top:1rem;}
 .path-card[data-state="closed"] .card-front{min-height:clamp(35rem,calc(100svh - 12rem),39rem);padding:2rem;}
 .path-card[data-state="closed"] .card-portrait{width:7rem;height:auto;aspect-ratio:1;max-width:100%;margin-top:1.5rem;}
 .path-card[data-state="closed"] .card-symbol{width:6rem;height:5.5rem;max-width:100%;margin-top:1.5rem;}

@@ -1,6 +1,8 @@
-# Two-stage planning model — version 3.7
+# Two-stage planning model — version 3.8
 
 Source review: 9 December 2026.
+
+Version 3.8 separates the enquiry dial from its navigation legend. The questions and dial share the top row; the eight clickable preparation areas span the page below. This removes the tall side legend that created empty space under the questions. Both views use the same preparation data and navigation callbacks. A user-supplied campus photo, bundled unchanged, adds a shaded landing-only background. These are presentation changes; preferences, scholarship calculations, profiles, email encoding and candidate data are unchanged.
 
 Version 3.7 changes only answer readability: overflowing native dropdown labels and selected values scroll on desktop hover; single-choice answers wrap for keyboard/touch/reduced-motion use, with a full-answer preview where needed. Native option codes, candidate data, question wording, weights, calculations and suggested actions are unchanged.
 

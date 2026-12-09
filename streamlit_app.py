@@ -1,6 +1,7 @@
 """Meet the supervisor, explore research fit, and prepare for a scholarship."""
 from pathlib import Path
 from html import escape
+from base64 import b64encode
 import streamlit as st
 
 from compass.candidate import (
@@ -14,7 +15,11 @@ from compass.supervisor import ROLE, UNIVERSITY, BIO, RESEARCH_THEMES, portrait_
 
 ASSETS = Path(__file__).parent / 'compass'
 st.set_page_config(page_title='PhD with Dr Mehdi Khatamifar',page_icon='🧑‍🔬',layout='wide',initial_sidebar_state='collapsed')
-st.markdown('<style>'+ (ASSETS/'style.css').read_text()+'</style>',unsafe_allow_html=True)
+page_styles=(ASSETS/'style.css').read_text()
+if st.session_state.get('selected_stage') is None:
+    campus_photo=b64encode((ASSETS.parent/'static'/'jcu_campus.webp').read_bytes()).decode('ascii')
+    page_styles+=':root{--campus-photo:url("data:image/webp;base64,'+campus_photo+'");}'
+st.markdown('<style>'+page_styles+'</style>',unsafe_allow_html=True)
 st.session_state.setdefault('candidate',new_candidate())
 # Preserve stage 1 during a live update, without inventing detailed answers.
 if set(st.session_state.candidate['scholarship'])==set(SCHOLARSHIP):
@@ -54,6 +59,11 @@ def fit_ring_change():
     if selected in CHECK_STEPS:
         choose_step(CHECK_STEPS[selected])
 
+def fit_overview_change():
+    selected=st.session_state.get('fit_overview_ring',{}).get('area')
+    if selected in CHECK_STEPS:
+        choose_step(CHECK_STEPS[selected])
+
 def scholar_ring_change():
     selected=st.session_state.get('scholar_ring',{}).get('area')
     if selected in SCHOLARSHIP:
@@ -83,7 +93,7 @@ def fit_number(name,label,maximum,integer=False):
 
 def apply_state(state):
     for key in list(st.session_state):
-        if key.startswith('candidate_') or key in ('fit_ring','scholar_ring'):
+        if key.startswith('candidate_') or key in ('fit_ring','fit_overview_ring','scholar_ring'):
             del st.session_state[key]
     st.session_state.candidate=state
     st.session_state.fit_step=0
@@ -145,8 +155,14 @@ if selected_stage:
             st.button('Explore my research fit →',on_click=choose_journey,args=('fit',),width='stretch')
         elif selected_stage=='fit':
             st.caption('These are my preferences for an initial PhD discussion. JCU confirms formal admission, qualification equivalence and scholarship decisions.')
+            fit_ring_data={
+                'mode':'fit','active':next((c.id for c in checks if CHECK_STEPS[c.id]==st.session_state.fit_step),'interests'),
+                'heading':'YOUR RESEARCH FIT','answered':sum(c.strength is not None for c in checks),'total':8,
+                'started':any(c.strength is not None for c in checks),'low':0,'high':0,
+                'centreLabel':'PREFERENCES DESCRIBED','centreValue':f'{met} / 8','centreDetail':'a starting point for discussion',
+                'areas':[{'id':c.id,'title':c.title,'short':'Published journal papers' if c.id=='papers' else c.title,'maximum':12.5,'strength':c.strength,'answered':int(c.strength is not None),'total':1,'label':c.status} for c in checks]}
             left,right=st.columns([1.35,0.9],gap='large')
-            with left:
+            with left, st.container(key='fit_questions'):
                 st.radio('A quick check, one step at a time',list(range(3)),format_func=lambda i:f'{i+1}. {STEPS[i]}',key='fit_step',horizontal=True,label_visibility='collapsed')
                 step=st.session_state.fit_step
                 with st.container(border=True):
@@ -178,24 +194,18 @@ if selected_stage:
                     back,next_col=st.columns(2)
                     back.button('← Back',disabled=step==0,on_click=choose_step,args=(max(0,step-1),),width='stretch')
                     next_col.button('Next →',disabled=step==2,on_click=choose_step,args=(min(2,step+1),),type='primary',width='stretch')
+                current_checks=[c for c in checks if CHECK_STEPS[c.id]==step and not c.met]
+                if current_checks and any(c.strength is not None for c in current_checks):
+                    with st.expander('What could I strengthen next?'):
+                        for check in current_checks:
+                            st.markdown(f'**{check.title}** — {check.suggestion}')
             with right, st.container(key='fit_ring_dock'):
-                ring(key='fit_ring',data={
-                    'mode':'fit','active':next((c.id for c in checks if CHECK_STEPS[c.id]==st.session_state.fit_step),'interests'),
-                    'heading':'YOUR RESEARCH FIT','answered':sum(c.strength is not None for c in checks),'total':8,
-                    'started':any(c.strength is not None for c in checks),'low':0,'high':0,
-                    'centreLabel':'PREFERENCES DESCRIBED','centreValue':f'{met} / 8','centreDetail':'a starting point for discussion',
-                    'areas':[{'id':c.id,'title':c.title,'short':c.title,'maximum':12.5,'strength':c.strength,'answered':int(c.strength is not None),'total':1,'label':c.status} for c in checks]},on_area_change=fit_ring_change)
-                if met==8:
-                    st.success('Your selections describe my preferred starting profile. Email me to discuss the research fit and an online interview.')
-                elif any(c.strength is not None for c in checks):
-                    st.caption('Keep building your profile. Deeper orange shows stronger preparation; pale orange suggests a next step. Grey means it still needs exploring.')
-                else:
-                    st.caption('Your ring updates as you answer. Tap an area to jump to its questions.')
-            current_checks=[c for c in checks if CHECK_STEPS[c.id]==step and not c.met]
-            if current_checks and any(c.strength is not None for c in current_checks):
-                with st.expander('What could I strengthen next?'):
-                    for check in current_checks:
-                        st.markdown(f'**{check.title}** — {check.suggestion}')
+                ring(key='fit_ring',data={**fit_ring_data,'view':'dial'},on_area_change=fit_ring_change)
+            with st.container(key='fit_overview'):
+                st.markdown('<div class="section-label">YOUR PREPARATION AT A GLANCE</div>',unsafe_allow_html=True)
+                ring(key='fit_overview_ring',data={**fit_ring_data,'view':'areas'},on_area_change=fit_overview_change)
+            if met==8:
+                st.success('Your selections describe my preferred starting profile. Email me to discuss the research fit and an online interview.')
             ticket_divider()
             with st.container(key='fit_contact'):
                 contact,button_col=st.columns([1.65,1],gap='large')

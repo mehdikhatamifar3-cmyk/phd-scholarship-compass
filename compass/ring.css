@@ -28,6 +28,17 @@
 .scale-gradient{display:block;width:5rem;height:4px;border-radius:5px;background:linear-gradient(90deg,#ffe2d4,#f5542e 75%,#cc3b1a);}
 .ring-note{font-size:var(--type-small,.875rem);line-height:1.55;color:#596d77;text-align:center;max-width:36ch;margin:.75rem auto .25rem;text-wrap:pretty;}
 .ring-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;}
+/* The enquiry overview spans the paper, keeping the narrow dial column short. */
+#compass-ring[data-view="dial"] .centre-progress{margin-bottom:0;}
+#compass-ring[data-view="areas"]{padding:0;}
+#compass-ring[data-view="areas"] .ring-nav{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;gap:.25rem .75rem;}
+#compass-ring[data-view="areas"] .area-button{padding:.65rem .4rem;align-items:flex-start;}
+#compass-ring[data-view="areas"] .area-dot{margin-top:.08rem;}
+.ring-key{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.65rem 1.5rem;border-top:1px solid #dbe2e5;margin-top:.85rem;padding-top:.85rem;}
+.ring-key .ring-note{text-align:left;max-width:46ch;margin:0;}
+.ring-key .ring-scale{margin:0;flex-shrink:0;}
+@container ring-body (max-width:38rem){#compass-ring[data-view="areas"] .ring-nav{grid-template-columns:repeat(2,minmax(0,1fr));}.ring-key{align-items:flex-start;}}
+@container ring-body (max-width:16rem){#compass-ring[data-view="areas"] .ring-nav{grid-template-columns:minmax(0,1fr);}}
 /* Secondary context also appears in the legend and completion line. Keep the
    centre clear when the dial is narrow or the browser's text is enlarged. */
 @container score-dial (max-width:22rem){.centre-kicker{display:none;}}

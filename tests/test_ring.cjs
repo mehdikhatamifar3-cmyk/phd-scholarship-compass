@@ -104,3 +104,30 @@ test('research-fit mode counts preferences without presenting an official score'
   assert.ok(!doc.querySelector('svg').textContent.includes('out of 100'));
   assert.ok(!doc.querySelector('.ring-sector').getAttribute('aria-label').includes('weight'));
 });
+
+test('dial view keeps the live score and sector navigation without a tall legend', async () => {
+  const {doc,render,props,events}=await mount();
+  props.data.view='dial';
+  render(props);
+  assert.equal(doc.querySelectorAll('.score-dial').length,1);
+  assert.equal(doc.querySelectorAll('.ring-nav,.ring-scale,.ring-note').length,0);
+  assert.equal(doc.querySelector('.centre-score').textContent,'40–72');
+  doc.querySelector('g[data-area="project"]').dispatchEvent(new doc.defaultView.Event('click'));
+  assert.deepEqual(events,[['area','project']]);
+});
+
+test('area view supplies a separate live legend with working navigation and retained focus nodes', async () => {
+  const {doc,render,props,events}=await mount();
+  props.data.view='areas';
+  render(props);
+  assert.equal(doc.querySelectorAll('.score-dial,.dial-readout,.centre-progress,[role="status"]').length,0);
+  assert.equal(doc.querySelectorAll('.area-button').length,4);
+  const button=doc.querySelector('button[data-area="skills"]');
+  button.dispatchEvent(new doc.defaultView.Event('click'));
+  assert.deepEqual(events,[['area','skills']]);
+  props.data.active='skills'; props.data.areas[1].strength=1;
+  render(props);
+  assert.equal(doc.querySelector('button[data-area="skills"]'),button);
+  assert.equal(button.getAttribute('aria-pressed'),'true');
+  assert.equal(button.querySelector('.area-dot').style.background,'rgb(204, 59, 26)');
+});

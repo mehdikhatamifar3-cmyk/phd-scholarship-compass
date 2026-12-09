@@ -17,6 +17,8 @@ Click a card to flip and expand it. The other cards move aside, and the selected
 
 Your orange, yellow, green, cyan and blue palette is used throughout. Detailed explanations and progress controls are tucked into expanders.
 
-Version 3.7 adds gentle hover scrolling for long dropdown answers and selected values, with full-text reading on keyboard and touch devices. It includes the recent larger cards, shared readable typography, perforated pages, embedded photo and button-colour fixes. Add both new assets, **`compass/dropdown.js`** and **`compass/portrait_data.py`**, when copying this cumulative update over versions 3.3–3.6.
+Version 3.8 balances the opened research-fit page: the questions and ring share the top row, with all eight preparation areas in a full-width overview below. Your supplied JCU photo adds a softly shaded backdrop to the landing page. It is hidden on the opened pages.
+
+The package includes the recent dropdown hover scrolling, larger cards, shared readable typography, perforated pages, embedded portrait and button-colour fixes. When copying this cumulative update over versions 3.3–3.7, include **`static/jcu_campus.webp`**, **`compass/dropdown.js`** and **`compass/portrait_data.py`**. Both photographs work without a static-serving setting.
 
 The corrected email spacing, **Number of published journal papers** field, JCU website guidance and original detailed scholarship options are retained. This update changes presentation, not scoring.
