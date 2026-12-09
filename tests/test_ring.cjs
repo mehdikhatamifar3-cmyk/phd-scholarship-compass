@@ -26,6 +26,7 @@ test('four sectors distinguish red, amber, green and unexplored grey', async () 
   assert.equal(arcs.length,4);
   assert.deepEqual(arcs.map(x=>x.getAttribute('stroke')),['rgb(245,84,46)','rgb(242,195,39)','rgb(0,139,110)','#d9e1e8']);
   assert.equal(doc.querySelector('.centre-score').textContent,'40–72');
+  assert.equal(doc.querySelector('.centre-progress').textContent,'10 / 21 questions explored');
 });
 
 test('sector click and keyboard activation emit an area trigger', async () => {
@@ -61,6 +62,7 @@ test('research-fit mode counts preferences without presenting an official score'
   render(props);
   assert.equal(doc.querySelectorAll('.ring-sector').length,8);
   assert.equal(doc.querySelector('.centre-score').textContent,'8 / 8');
+  assert.equal(doc.querySelector('.centre-progress').textContent,'8 / 8 areas explored');
   assert.ok(!doc.querySelector('svg').textContent.includes('out of 100'));
   assert.ok(!doc.querySelector('.ring-sector').getAttribute('aria-label').includes('weight'));
 });

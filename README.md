@@ -23,11 +23,11 @@ A three-step enquiry check covers research interests, technical skills and quali
 
 The eight-segment ring shows preferences described in the candidate's self-report. Unexplored areas are grey, developing areas orange/yellow and described preferences green. It is not an admission score. Clicking a segment opens the relevant step. Suggestions appear in a compact expander.
 
-The email button prepares an editable enquiry to **mehdi.khatamifar2@jcu.edu.au**, summarising the actual selections and requesting a discussion/online interview. It does not send email, attach documents or book a meeting. Contact remains available when a candidate has gaps to discuss.
+The email button prepares an editable enquiry to **mehdi.khatamifar2@jcu.edu.au**, summarising the actual selections and requesting a discussion/online interview. It uses `%20` for spaces and encoded CRLF line endings, so Outlook does not display form-style `+` separators. It does not send email, attach documents or book a meeting. Contact remains available when a candidate has gaps to discuss. The publication field is labelled **Number of published journal papers**.
 
 ### 2. Scholarship preparation
 
-The second tab has four short self-assessment descriptions, viewed one area at a time. The four published category maxima remain 50/20/15/15. The ring shows an indicative planning range and concise improvement suggestions. Project-development help and the explanation of assumptions are collapsed by default.
+The second tab restores the original **21 detailed option-based questions**, viewed one area at a time: qualifications, GPA, thesis and outputs; research experience and skills; project quality and impact; and supervision and resources. The four published category maxima remain 50/20/15/15, and the original planning calculations are restored. The newer palette, compact ring, progress indicators and previous/next controls keep the flow clear. Improvement suggestions, project help and the scoring explanation are collapsed by default.
 
 Stage 1 preferences are separate from JCU's formal admission and scholarship rules. Counts of papers, technical skills and a green enquiry ring do not automatically award scholarship points or establish eligibility.
 
@@ -56,16 +56,17 @@ python -m streamlit run streamlit_app.py
 
 ## Save and reopen
 
-The bottom expander exports and restores a JSON profile. Data remains in the app session unless downloaded; there is no database or external AI call. The hosting provider handles normal connection/session data. This redesigned version uses profile schema 2; old general-planner profiles are not imported.
+The bottom expander exports and restores a JSON profile. Data remains in the app session unless downloaded; there is no database or external AI call. The hosting provider handles normal connection/session data. Current exports use schema 3. Original detailed profiles can restore their scholarship choices. Version-2 profiles keep the enquiry and project details; their four broad self-ratings are cleared because they cannot establish the detailed answers.
 
 ## Customise
 
-- `compass/candidate.py`: supervisor preferences, research topics, fit logic, email draft, scholarship bands and profile validation.
+- `compass/candidate.py`: supervisor preferences, research topics, fit logic, email encoding and profile validation.
+- `compass/content.py` and `compass/engine.py`: original detailed scholarship options, coaching and planning calculations.
 - `streamlit_app.py`: the two-stage workflow.
 - `compass/ring.js` and `compass/ring.css`: the two ring modes and interactions.
 - `compass/style.css` and `.streamlit/config.toml`: the five-colour visual design.
 
-The app now uses `candidate.py` for both stages. Older general-planner modules can remain in the repository without affecting this interface. See `METHODOLOGY.md` for the current estimate, which replaces the earlier detailed-question model in the interface.
+The personal enquiry stage remains separate from the restored scholarship questionnaire. Informational prompts point candidates to JCU's website. See `METHODOLOGY.md` for the original planning calculation and its assumptions.
 
 ## Verify
 

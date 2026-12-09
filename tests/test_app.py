@@ -17,7 +17,7 @@ class AppTests(unittest.TestCase):
         self.clean()
         self.assertEqual([t.label for t in self.app.tabs],['1 · PhD with me','2 · Scholarship preparation'])
         self.assertEqual(len(self.app.sidebar.selectbox),0)
-        self.assertEqual(len(self.app.selectbox),2)
+        self.assertEqual(len([s for s in self.app.selectbox if s.key.startswith('candidate_scholar_')]),6)
 
     def test_complete_enquiry_path(self):
         a=self.app
@@ -50,20 +50,61 @@ class AppTests(unittest.TestCase):
 
     def test_scholarship_selection_survives_area_navigation(self):
         a=self.app
-        a.selectbox(key='candidate_scholar_academic').select('strong').run()
+        a.selectbox(key='candidate_scholar_grades').select('strong').run()
         a.radio(key='scholar_area').set_value('project').run()
-        a.selectbox(key='candidate_scholar_project').select('working').run()
+        a.selectbox(key='candidate_scholar_impact').select('3').run()
         a.radio(key='scholar_area').set_value('academic').run()
-        self.assertEqual(a.selectbox(key='candidate_scholar_academic').value,'strong')
-        self.assertEqual(a.session_state['candidate']['scholarship']['project'],'working')
+        self.assertEqual(a.selectbox(key='candidate_scholar_grades').value,'strong')
+        self.assertEqual(a.session_state['candidate']['scholarship']['impact'],'3')
         self.clean()
 
     def test_reset_clears_both_stages(self):
         a=self.app
         a.selectbox(key='candidate_fit_degree').select('honours').run()
-        a.selectbox(key='candidate_scholar_academic').select('strong').run()
+        a.selectbox(key='candidate_scholar_grades').select('strong').run()
         next(b for b in a.button if b.label=='Start fresh').click().run()
         self.assertEqual(a.session_state['candidate'],new_candidate())
+        self.clean()
+
+    def test_all_original_scholarship_questions_are_available_one_area_at_a_time(self):
+        from compass.content import QUESTIONS
+        a=self.app
+        seen=set()
+        for area in ('academic','skills','project','team'):
+            a.radio(key='scholar_area').set_value(area).run()
+            keys={s.key.removeprefix('candidate_scholar_') for s in a.selectbox if s.key.startswith('candidate_scholar_')}
+            self.assertEqual(keys,{q.id for q in QUESTIONS if q.area==area})
+            seen.update(keys)
+        self.assertEqual(len(seen),21)
+        self.clean()
+
+    def test_next_and_previous_scholarship_area_buttons(self):
+        a=self.app
+        a.selectbox(key='candidate_scholar_qualification').select('4').run()
+        a.button(key='scholar_next').click().run()
+        self.assertEqual(a.session_state['scholar_area'],'skills')
+        a.button(key='scholar_previous').click().run()
+        self.assertEqual(a.selectbox(key='candidate_scholar_qualification').value,'4')
+        self.clean()
+
+    def test_live_update_keeps_enquiry_details_without_inventing_scholarship_answers(self):
+        legacy=new_candidate()
+        legacy['fit']['degree']='research_masters'
+        legacy['scholarship']={'academic':'outstanding','skills':'strong','project':'working','team':'developing'}
+        self.app.session_state['candidate']=legacy
+        self.app.run()
+        self.assertEqual(self.app.session_state['candidate']['fit']['degree'],'research_masters')
+        self.assertEqual(self.app.session_state['candidate']['scholarship'],new_candidate()['scholarship'])
+        self.clean()
+
+    def test_publication_label_and_no_grs_contact_prompt(self):
+        a=self.app
+        a.radio(key='fit_step').set_value(2).run()
+        self.assertEqual(a.number_input(key='candidate_fit_papers').label,'Number of published journal papers')
+        a.selectbox(key='candidate_fit_gpa_basis').select('other').run()
+        text=' '.join(str(x.value) for kind in ('markdown','caption','info') for x in a.get(kind))
+        self.assertNotRegex(text,r'(?i)\b(?:ask|contact|email)\s+(?:the\s+)?GRS\b')
+        self.assertIn('JCU website',text)
         self.clean()
 
     def test_nonpercentage_scale_does_not_reuse_a_stale_percentage(self):

@@ -2,9 +2,12 @@
 
 from dataclasses import dataclass
 from copy import deepcopy
-from math import floor, ceil, isfinite
-from urllib.parse import urlencode
+from math import isfinite
+from urllib.parse import urlencode, quote
 import json
+from .content import AREAS, QUESTIONS
+from .engine import assess, preparation_label
+from .profiles import blank_answers
 
 NAME = "Dr Mehdi Khatamifar"
 EMAIL = "mehdi.khatamifar2@jcu.edu.au"
@@ -67,48 +70,53 @@ def fit_checks(fit):
     english = {"unknown":None,"certificate":1.0,"results":0.5,"preparing":0.35,"none":0.0,"exempt":1.0}[fit['english']]
     return (
         FitCheck("interests","Research interests",interest,', '.join(topics) or 'Choose a research connection',"Read my current projects and publications, then describe one engineering problem you would like to investigate."),
-        FitCheck("degree","Research preparation",degree,CHOICES['degree'][fit['degree']],"Summarise your degree, thesis and research training. Ask GRS to confirm the appropriate PhD pathway or overseas equivalence."),
+        FitCheck("degree","Research preparation",degree,CHOICES['degree'][fit['degree']],"Summarise your degree, thesis and research training. Check the JCU website for current PhD entry requirements and overseas qualification information."),
         FitCheck("cfd","CFD & solver practice",cfd,CHOICES['cfd'][fit['cfd']],"Complete a small CFD project in ANSYS Fluent/CFX, OpenFOAM or another solver. Be ready to explain meshing, boundary conditions, convergence and validation."),
         FitCheck("coding","Coding",coding,CHOICES['coding'][fit['coding']],"Practise Python, MATLAB or a similar language by automating one research task, such as processing simulation data or plotting results."),
         FitCheck("ai","AI / ML foundations",ai,CHOICES['ai'][fit['ai']],"Build a small regression or neural-network example. Learn to separate training and test data and explain model error before combining AI with CFD."),
         FitCheck("grades","GPA above 85%",grade_strength, f"{grade:g}%" if grade is not None else 'Percentage equivalent needs confirmation' if fit['gpa_basis']=='other' else 'Add your academic result',"Provide your transcript and grading scale. Discuss the record honestly; do not convert an overseas GPA by dividing it by its maximum. Ask about suitable research preparation if your grades are below my preferred range."),
-        FitCheck("papers","2–3 journal papers",paper_strength, 'Add your publication record' if papers is None else f"{papers} published journal paper{'s' if papers!=1 else ''}","Aim for at least two published journal papers; three is preferred. Collaborate on a genuine research contribution, strengthen validation and analysis, and explain your own role. Submitted manuscripts do not count as published papers."),
-        FitCheck("english","English proficiency",english,CHOICES['english'][fit['english']],"Prepare a recognised English proficiency certificate that meets JCU's current requirements, or confirm any applicable exemption with JCU."),
+        FitCheck("papers","Number of published journal papers",paper_strength, 'Add your publication record' if papers is None else f"{papers} published journal paper{'s' if papers!=1 else ''}","Aim for at least two published journal papers; three is preferred. Collaborate on a genuine research contribution, strengthen validation and analysis, and explain your own role. Submitted manuscripts do not count as published papers."),
+        FitCheck("english","English proficiency",english,CHOICES['english'][fit['english']],"Prepare a recognised English proficiency certificate. Check the JCU website for current test requirements and any applicable exemptions."),
     )
 
-SCHOLARSHIP = {
-    "academic": {"title":"Academic record", "short":"Academics", "maximum":50, "question":"How would you describe your academic and research record?", "help":"Consider recent grades, research qualification, thesis, class standing and output quality together. A publication count alone does not establish a band.", "options":{"unknown":("Choose a description",0,50), "developing":("Developing — academic or research gaps remain",0,37), "strong":("Strong — consistently good grades and research work",37.5,42), "outstanding":("Outstanding — exceptional grades and research work",42.5,50)}, "tips":("Ask how your recent grades and research qualification will be assessed.","Strengthen one rigorous thesis or journal paper with experienced collaborators.","Provide class standing or academic awards where available; explain your own contribution.")},
-    "skills": {"title":"Research skills", "short":"Skills", "maximum":20, "question":"How clearly can you demonstrate independent research skills?", "help":"Use examples of critical thinking, writing and research work. CFD, coding and AI projects can provide useful examples.", "options":{"unknown":("Choose a description",0,20), "developing":("Developing — I need more practice and examples",0,10), "working":("Working foundation — I have relevant examples",10,14.5), "strong":("Strong — I can defend my decisions and communicate clearly",15,20)}, "tips":("Prepare a short CFD or coding example and explain how you checked it.","Revise a writing sample with feedback from an experienced researcher.","Join a research collaboration where you can make a defined, substantive contribution.")},
-    "project": {"title":"Project & impact", "short":"Project", "maximum":15, "question":"How developed is the proposed project?", "help":"Think about a focused question, genuine JCU/College fit, beneficiaries, feasible methods, project costs and external engagement.", "options":{"unknown":("Choose a description",0,15), "developing":("Early idea — the question and impact need work",0,7), "working":("Taking shape — clear question and plausible benefit",7,11), "strong":("Strong — specific impact, strategic fit and resources",11.5,15)}, "tips":("Choose one useful engineering problem and a measurable outcome.","Explain the real link to JCU and College research priorities; a new title alone is insufficient.","Discuss who could use the results, research costs and a suitable external or internship opportunity.")},
-    "team": {"title":"Team & support", "short":"Team", "maximum":15, "question":"How clear are the supervision and research support arrangements?", "help":"Consider complementary advisors, mentoring, relevant research experience and access to the resources your project needs.", "options":{"unknown":("Choose a description",0,15), "developing":("Early discussion — support arrangements are unclear",0,7), "working":("Taking shape — relevant advisors and resources identified",7,11), "strong":("Strong — complementary expertise and a clear support plan",11.5,15)}, "tips":("Discuss supervision capacity and a co-advisor for any expertise gap.","Agree how meetings, feedback, training and milestones could work.","Confirm access to computing, software, data or laboratories and consider early career advisor development.")},
+SCHOLARSHIP = {a.id:{'title':a.title,'short':a.short,'maximum':a.maximum,'intro':a.intro} for a in AREAS}
+LEGACY_SCHOLARSHIP_OPTIONS = {
+    'academic': {'unknown','developing','strong','outstanding'},
+    'skills': {'unknown','developing','working','strong'},
+    'project': {'unknown','developing','working','strong'},
+    'team': {'unknown','developing','working','strong'},
 }
 
 def scholarship_result(selections):
-    areas=[]
-    for key, spec in SCHOLARSHIP.items():
-        selected=selections.get(key,'unknown')
-        _,low,high=spec['options'][selected]
-        areas.append({'id':key,'title':spec['title'],'short':spec['short'],'maximum':spec['maximum'], 'low':low,'high':high,'answered':int(selected!='unknown'),'total':1,'strength':None if selected=='unknown' else (low+high)/(2*spec['maximum']), 'label':'Not explored' if selected=='unknown' else spec['options'][selected][0].split(' — ')[0]})
-    return {'areas':areas,'low':floor(sum(a['low'] for a in areas)), 'high':ceil(sum(a['high'] for a in areas)), 'answered':sum(a['answered'] for a in areas),'total':4,'started':any(a['answered'] for a in areas)}
+    result=assess(selections)
+    areas=[{'id':a.id,'title':a.title,'short':a.short,'maximum':a.maximum,
+            'low':r.low,'high':r.high,'answered':r.answered,'total':r.total,
+            'strength':r.strength,'label':preparation_label(r.strength)}
+           for a,r in zip(AREAS,result.areas)]
+    return {'areas':areas,'low':result.low,'high':result.high,'answered':result.answered,
+            'total':result.total,'started':result.started}
 
 def new_candidate():
-    return {'fit':deepcopy(FIT_DEFAULT),'scholarship':{key:'unknown' for key in SCHOLARSHIP},'project':{'topic':'','benefit':''}}
+    return {'fit':deepcopy(FIT_DEFAULT),'scholarship':blank_answers(),'project':{'topic':'','benefit':''}}
 
 def email_draft(fit):
     checks=fit_checks(fit)
     lines=[f'Dear {NAME},','', 'I am interested in discussing a PhD under your supervision at JCU.','', 'Here is a brief summary of my preparation:']
     for check in checks:
-        lines.append(f'- {check.title}: {check.detail}')
+        title='GPA / percentage average' if check.id=='grades' else check.title
+        lines.append(f'- {title}: {check.detail}')
     if fit['solvers']:
         lines.append('- CFD software: '+', '.join(fit['solvers']))
     lines += ['', 'I would appreciate a discussion of my research interests and preparation, and the opportunity to arrange an online interview at a mutually convenient time.', '', 'I can provide my CV, academic transcripts, a short research interest statement, publication links, a CFD/project example and English proficiency evidence or confirmed exemption.', '', 'Kind regards,','[Your name]']
     return '\n'.join(lines)
 
 def email_url(fit):
-    return f'mailto:{EMAIL}?'+urlencode({'subject':'PhD enquiry — CFD, AI and engineering research','body':email_draft(fit)})
+    # Mail clients need URI escaping (%20), not HTML-form escaping (+).
+    body=email_draft(fit).replace('\r\n','\n').replace('\n','\r\n')
+    return f'mailto:{EMAIL}?'+urlencode({'subject':'PhD enquiry — CFD, AI and engineering research','body':body},quote_via=quote,safe='')
 
 def save_candidate(state):
-    return json.dumps({'schema_version':2,'candidate':state},ensure_ascii=False,indent=2)
+    return json.dumps({'schema_version':3,'candidate':state},ensure_ascii=False,indent=2)
 
 def load_candidate(payload):
     if len(payload)>100_000:
@@ -117,13 +125,22 @@ def load_candidate(payload):
         raw=json.loads(payload)
     except (ValueError,UnicodeError):
         raise ValueError('This is not a readable profile JSON file.') from None
-    if not isinstance(raw,dict) or type(raw.get('schema_version')) is not int or raw['schema_version']!=2:
-        raise ValueError('Choose a profile saved by this two-stage version of the app.')
+    if not isinstance(raw,dict) or type(raw.get('schema_version')) is not int or raw['schema_version'] not in (1,2,3):
+        raise ValueError('Choose a profile saved by this app.')
+    if raw['schema_version']==1:
+        from .profiles import parse_profile
+        answers,context,_=parse_profile(payload)
+        restored=new_candidate()
+        restored['scholarship']=answers
+        restored['project']={'topic':context['topic'],'benefit':context['outcome'] or context['beneficiary']}
+        return restored
     state=raw.get('candidate')
     if not isinstance(state,dict) or set(state)!={'fit','scholarship','project'}:
         raise ValueError('The profile has an unsupported format.')
     f,s,p=state['fit'],state['scholarship'],state['project']
-    if not all(isinstance(x,dict) for x in (f,s,p)) or set(f)!=set(FIT_DEFAULT) or set(s)!=set(SCHOLARSHIP) or set(p)!={'topic','benefit'}:
+    allowed_answers={q.id:{o.code for o in q.options} for q in QUESTIONS}
+    expected_scholarship=LEGACY_SCHOLARSHIP_OPTIONS if raw['schema_version']==2 else allowed_answers
+    if not all(isinstance(x,dict) for x in (f,s,p)) or set(f)!=set(FIT_DEFAULT) or set(s)!=set(expected_scholarship) or set(p)!={'topic','benefit'}:
         raise ValueError('The profile contains unexpected fields.')
     for key,options in CHOICES.items():
         if not isinstance(f[key],str) or f[key] not in options:
@@ -137,6 +154,10 @@ def load_candidate(payload):
         v=f[key]
         if v is not None and (type(v) not in (int,float) or not isfinite(v) or not 0<=v<=maximum or (key=='papers' and type(v) is not int)):
             raise ValueError('The profile contains an invalid grade or publication count.')
-    if any(not isinstance(v,str) or v not in SCHOLARSHIP[k]['options'] for k,v in s.items()) or any(not isinstance(v,str) or len(v)>600 for v in p.values()):
+    if any(not isinstance(v,str) or v not in expected_scholarship[k] for k,v in s.items()) or any(not isinstance(v,str) or len(v)>1000 for v in p.values()):
         raise ValueError('The profile contains invalid scholarship or project details.')
-    return deepcopy(state)
+    restored=deepcopy(state)
+    if raw['schema_version']==2:
+        # Four broad self-ratings cannot establish the 21 detailed answers.
+        restored['scholarship']=blank_answers()
+    return restored

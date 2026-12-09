@@ -1,16 +1,16 @@
-# Version 2 validation
+# Version 2.1 validation
 
 Checked 9 December 2026 using Python 3.12.16 and Streamlit 1.68.0.
 
-**41 automated checks passed:**
+**50 automated checks passed:**
 
-- 6 Streamlit AppTest checks for the two-tab layout, complete enquiry path, step retention, scholarship area retention, reset and grading-scale changes.
-- 15 current-model checks for strict GPA boundaries, the two-paper minimum, CFD plus solver experience, coding/AI expectations, English status, honest email drafts, bounded scholarship ranges, safe profile roundtrips and invalid data rejection.
-- 15 retained compatibility checks for the earlier modules.
-- 5 JavaScript DOM checks for palette colours, ring/card/keyboard navigation, accessible labels, rerendering and the eight-preference fit mode.
+- 10 Streamlit AppTest checks for both tabs, all 21 restored questions, navigation and answer retention, publication labelling, website guidance, reset and live-session migration.
+- 20 candidate-model checks including GPA/paper boundaries, honest email summaries, `%20` spaces, CRLF line endings, preservation of literal plus signs, safe imports and old-profile migration.
+- 15 original scoring/profile/report checks for the restored planning model.
+- 5 ring DOM checks for colours, click/keyboard controls, labels, clean rerendering and correct question/preference counters.
 
-The Streamlit server started successfully. Tests exercise the native app and ring DOM/event logic; they do not establish a live browser visual review or a deployment to GitHub/Streamlit. Verify the desktop/phone layout and mail-client opening after deployment.
+The mailto regression check deliberately uses URI percent decoding rather than form decoding, so it detects the original plus-between-words bug. This is an encoding/roundtrip check; an Outlook desktop send was not performed. No email was sent.
 
-The archive is a delta against the original package: only new or byte-changed files are included, with repository-relative paths. Unchanged files and dependencies are omitted.
+The native app tests and DOM checks do not establish a live-browser visual review or a deployed GitHub/Streamlit version. The five-colour design is retained. Check the deployed layout and the local email client when releasing.
 
-Software checks do not validate self-reports or scholarship estimates against panel decisions.
+The update archive contains only files changed since version 2, with repository-relative paths. Software checks do not validate candidate self-reports or predict funding decisions.

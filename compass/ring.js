@@ -51,7 +51,7 @@ export default function ({ parentElement, data, setTriggerValue }) {
   svg.appendChild(svgNode('text', {x:200, y:167, 'text-anchor':'middle', class:'centre-kicker'}, data.started ? (isFit ? data.centreLabel : 'INDICATIVE RANGE') : 'ONE STEP AT A TIME'));
   svg.appendChild(svgNode('text', {x:200, y:212, 'text-anchor':'middle', class:'centre-score'}, data.started ? (isFit ? data.centreValue : `${data.low}–${data.high}`) : 'Start here'));
   svg.appendChild(svgNode('text', {x:200, y:239, 'text-anchor':'middle', class:'centre-detail'}, data.started ? (isFit ? data.centreDetail : 'out of 100 · informal estimate') : (isFit ? 'Explore your research fit' : 'Explore the four areas')));
-  svg.appendChild(svgNode('text', {x:200, y:266, 'text-anchor':'middle', class:'centre-progress'}, `${data.answered} / ${data.total} areas explored`));
+  svg.appendChild(svgNode('text', {x:200, y:266, 'text-anchor':'middle', class:'centre-progress'}, `${data.answered} / ${data.total} ${isFit ? 'areas' : 'questions'} explored`));
   root.appendChild(svg);
   const nav = document.createElement('div'); nav.className = 'ring-nav';
   data.areas.forEach((area, i) => {

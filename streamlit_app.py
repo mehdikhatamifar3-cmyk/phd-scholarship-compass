@@ -7,11 +7,16 @@ from compass.candidate import (
     CHECK_STEPS, SCHOLARSHIP, new_candidate, fit_checks, scholarship_result,
     email_draft, email_url, save_candidate, load_candidate,
 )
+from compass.content import QUESTIONS
+from compass.engine import action_plan
 
 ASSETS = Path(__file__).parent / 'compass'
 st.set_page_config(page_title='PhD with Dr Mehdi Khatamifar',page_icon='🧑‍🔬',layout='wide',initial_sidebar_state='collapsed')
 st.markdown('<style>'+ (ASSETS/'style.css').read_text()+'</style>',unsafe_allow_html=True)
 st.session_state.setdefault('candidate',new_candidate())
+# Preserve stage 1 during a live update, without inventing detailed answers.
+if set(st.session_state.candidate['scholarship'])==set(SCHOLARSHIP):
+    st.session_state.candidate['scholarship']=new_candidate()['scholarship']
 st.session_state.setdefault('fit_step',0)
 st.session_state.setdefault('scholar_area','academic')
 
@@ -24,6 +29,9 @@ def save_fit(name):
 
 def choose_step(step):
     st.session_state.fit_step=step
+
+def choose_scholarship_area(area):
+    st.session_state.scholar_area=area
 
 def fit_ring_change():
     selected=st.session_state.get('fit_ring',{}).get('area')
@@ -91,7 +99,7 @@ met=sum(c.met for c in checks)
 with fit_tab:
     st.markdown('<div class="section-label">FIRST, LET’S EXPLORE YOUR FIT</div>',unsafe_allow_html=True)
     st.write('I am looking for motivated researchers with hands-on CFD experience, some coding and familiarity with AI or machine learning.')
-    st.markdown('<div class="target-strip"><span><b>CFD</b> + a solver</span><span><b>Coding</b> + AI / ML</span><span><b>GPA &gt;85%</b></span><span><b>2–3</b> journal papers</span><span><b>English</b> proficiency</span></div>',unsafe_allow_html=True)
+    st.markdown('<div class="target-strip"><span><b>CFD</b> + a solver</span><span><b>Coding</b> + AI / ML</span><span><b>GPA &gt;85%</b></span><span><b>Published papers</b> · target 2–3</span><span><b>English</b> proficiency</span></div>',unsafe_allow_html=True)
     st.caption('These are my preferences for an initial PhD discussion. JCU confirms formal admission, qualification equivalence and scholarship decisions.')
     left,right=st.columns([1.35,0.9],gap='large')
     with left:
@@ -117,8 +125,9 @@ with fit_tab:
                     fit_number('gpa_value','Your percentage average / confirmed equivalent',100)
                     st.caption('My preferred profile is above 85%. A result of exactly 85% is below this personal target; it does not mean you are ineligible for JCU.')
                 elif fit['gpa_basis']=='other':
-                    st.info('Include your transcript and grading scale in your enquiry. Ask GRS to confirm equivalence; do not divide your GPA by its maximum.')
-                fit_number('papers','Published peer-reviewed journal papers',999,integer=True)
+                    st.info('Include your transcript and grading scale in your enquiry. Check the JCU website for qualification and grading information; do not divide your GPA by its maximum.')
+                    st.markdown('[JCU entry and qualification information ↗](https://www.jcu.edu.au/applying-to-jcu/domestic/hdr-applications)')
+                fit_number('papers','Number of published journal papers',999,integer=True)
                 st.caption('Two is the minimum target for this enquiry profile; three or more is preferred. Count published papers, not submissions or manuscripts under review.')
                 fit_select('english','English proficiency certificate',help='JCU must confirm the current test requirements, certificate validity or an applicable exemption.')
             st.write('')
@@ -164,6 +173,7 @@ with scholarship_tab:
     st.caption('You can explore this stage at any time. The range is an informal self-assessment; it is not a JCU mark, rank or funding prediction.')
     selections=st.session_state.candidate['scholarship']
     score=scholarship_result(selections)
+    suggestions=action_plan(selections,{})
     sl,sr=st.columns([0.9,1.35],gap='large')
     with sl:
         ring(key='scholar_ring',data={'mode':'scholarship','active':st.session_state.scholar_area,'heading':'YOUR SCHOLARSHIP COMPASS',**score},on_area_change=scholar_ring_change)
@@ -172,31 +182,48 @@ with scholarship_tab:
         st.radio('Choose a scholarship area',list(SCHOLARSHIP),format_func=lambda k:SCHOLARSHIP[k]['short'],key='scholar_area',horizontal=True,label_visibility='collapsed')
         area=st.session_state.scholar_area
         spec=SCHOLARSHIP[area]
+        area_index=list(SCHOLARSHIP).index(area)
+        area_score=next(a for a in score['areas'] if a['id']==area)
         with st.container(border=True):
-            st.markdown(f'<div class="section-label">{spec["maximum"]} / 100 · PUBLISHED CATEGORY WEIGHT</div>',unsafe_allow_html=True)
+            st.markdown(f'<div class="section-label">AREA {area_index+1} / 4 · {spec["maximum"]} / 100 WEIGHT</div>',unsafe_allow_html=True)
             st.subheader(spec['title'])
-            key='candidate_scholar_'+area
-            st.session_state.setdefault(key,selections[area])
-            st.selectbox(spec['question'],list(spec['options']),format_func=lambda k:spec['options'][k][0],key=key,on_change=save_scholarship,args=(area,))
-            st.caption(spec['help'])
-            st.markdown('**Three useful next moves**')
-            for tip in spec['tips']:
-                st.markdown('- '+tip)
+            st.caption(spec['intro'])
+            st.progress(area_score['answered']/area_score['total'],text=f"{area_score['answered']} of {area_score['total']} selections completed")
+            for question in QUESTIONS:
+                if question.area!=area:
+                    continue
+                key='candidate_scholar_'+question.id
+                st.session_state.setdefault(key,selections[question.id])
+                labels={option.code:option.label for option in question.options}
+                st.selectbox(question.label,list(labels),format_func=labels.get,key=key,help=question.help,on_change=save_scholarship,args=(question.id,))
+            previous_area,next_area=st.columns(2)
+            previous_area.button('← Previous area',key='scholar_previous',disabled=area_index==0,on_click=choose_scholarship_area,args=(list(SCHOLARSHIP)[max(0,area_index-1)],),width='stretch')
+            next_area.button('Next area →',key='scholar_next',disabled=area_index==3,on_click=choose_scholarship_area,args=(list(SCHOLARSHIP)[min(3,area_index+1)],),width='stretch',type='primary')
+        if area_score['strength'] is not None:
+            st.caption(f"Indicative area range: {area_score['low']:.0f}–{area_score['high']:.0f} / {spec['maximum']}. The ring updates as you select.")
+        with st.expander('Suggested next steps for this area'):
+            relevant=[item for item in suggestions if item['area']==area]
+            if relevant:
+                for item in relevant[:3]:
+                    st.markdown(f"**{item['title']}**")
+                    st.write(item['action'])
+            else:
+                st.write('Your selections describe well-developed preparation in this area. Keep the supporting examples clear and specific.')
     with st.expander('Shape an engineering project with impact'):
         st.caption('Make the connection real: a useful problem, a suitable method and a clear group who could use the result.')
         for name,label,placeholder in [('topic','The problem you want to study','For example: reliable battery cooling in hot conditions'),('benefit','Who could use the findings, and how?','For example: regional energy operators choosing safer cooling designs')]:
             key='candidate_project_'+name
             st.session_state.setdefault(key,st.session_state.candidate['project'][name])
-            st.text_input(label,key=key,max_chars=600,placeholder=placeholder,on_change=save_project,args=(name,))
+            st.text_input(label,key=key,max_chars=1000,placeholder=placeholder,on_change=save_project,args=(name,))
         project=st.session_state.candidate['project']
         if project['topic'] and project['benefit']:
             st.write(f"A starting concept to refine: investigate {project['topic']} and explain how the findings could help {project['benefit']}.")
         st.markdown('[Explore JCU research priorities ↗](https://www.jcu.edu.au/research)')
     with st.expander('How the estimate works · official information'):
-        st.write('Four broad descriptions replace the longer questionnaire. Academic ranges follow the published rubric bands; the skills, project and team descriptions use simplified app-defined ranges. Unknown areas span 0 to the category maximum. We add the lower and upper endpoints and round outward. The result is not a statistical confidence interval.')
+        st.write('Choose from the detailed options in each of the four areas. The app uses the original planning model: internal question weights, 0–4 preparation levels and a sensitivity margin. Unknown answers widen the range; neutral rank and award choices are excluded. Conservative academic ceilings of 37, 42 or 50 are app assumptions inspired by the published bands, not compulsory JCU rules. The range is not a statistical confidence interval.')
         st.write('Your CFD skills, GPA target and publication target in stage 1 are supervision preferences. They do not create an official JCU eligibility rule or fixed publication bonus in stage 2. Qualification equivalence, relative opportunity, project detail, the applicant pool, priority routes and available funding still need formal consideration.')
         st.markdown('[JCU scholarship rubric ↗](https://www.jcu.edu.au/applying-to-jcu/domestic/hdr-applications/Scholarship-Scoring-Rubric_Final.pdf) · [Scholarship procedure ↗](https://www.jcu.edu.au/policy/academic-governance/research-education/scholarship-scoring-procedure) · [International scholarships ↗](https://www.jcu.edu.au/graduate-research-school/hdr-candidates/postgraduate-research-scholarships/hdr-scholarships-for-international-candidates)')
-        st.caption(f'Sources reviewed {REVIEW_DATE}. Always check the latest GRS requirements and dates.')
+        st.caption(f'Sources reviewed {REVIEW_DATE}. Check the JCU website for current requirements and dates.')
 
 with st.expander('Save or reopen your progress'):
     st.caption('Your answers stay in this session. Download a profile to keep them; no documents or emails are submitted.')

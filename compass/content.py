@@ -76,11 +76,11 @@ AREAS = (
 QUESTIONS = (
     Question("qualification", "academic", "How clear is your research qualification pathway?", "Choose the closest description. Only JCU can confirm overseas equivalence and admission eligibility.", 18,
         levels("No research qualification or pathway identified", "Bachelor's study with little supervised research", "Some supervised research; equivalence needs review", "Honours IIA or comparable research preparation", "Honours I, research master's, or comparable outstanding preparation"),
-        "Ask GRS and your prospective advisor to review your research training. If preparation is insufficient, discuss a suitable research-methods qualification or research master's pathway before enrolling in extra study.",
+        "Check JCU's published PhD entry and research-training pathways. If you need more preparation, explore a suitable research-methods qualification or research master's pathway before enrolling in extra study.",
         "A short summary of supervised research, thesis duration and qualification results.", "Discuss before applying"),
     Question("grades", "academic", "Which recent academic performance band fits your record?", "Use an assessed percentage equivalent where available. Do not divide a foreign GPA by its maximum. JCU's rubric particularly considers the most recent two full-time-equivalent years.", 30,
         (UNKNOWN, Option("low", "74% or below — assessed or suitable percentage scale", 2), Option("strong", "75–84% — assessed or suitable percentage scale", 3), Option("outstanding", "85% or above — assessed or suitable percentage scale", 4)),
-        "Ask GRS to confirm how your transcript will be interpreted. If grades are a weakness, discuss whether strong recent research study is a sensible pathway; an additional qualification is not a guaranteed scholarship solution.",
+        "Check the JCU website for current academic and overseas-qualification information. If grades are a weakness, consider whether strong recent research study is a sensible pathway; an additional qualification is not a guaranteed scholarship solution.",
         "Transcript, grading legend and separate recent-study and thesis results.", "Discuss before applying"),
     Question("thesis", "academic", "How developed is your thesis or substantial research project?", "Consider originality, method, checking of results and ability to explain limitations.", 24,
         levels("No substantial research project yet", "A proposal or early project is underway", "A completed project with basic analysis", "A strong project with sound checking and discussion", "A rigorous project with clear originality and independent evaluation"),

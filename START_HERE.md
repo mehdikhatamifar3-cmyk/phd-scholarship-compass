@@ -10,6 +10,8 @@ Entry point: **`streamlit_app.py`**. Python: **3.12**. No new dependencies or se
 The app now has two main tabs:
 
 - **PhD with me:** a short fit check for research with Dr Mehdi Khatamifar, followed by an editable email enquiry for a discussion and online interview.
-- **Scholarship preparation:** the second stage, with a shorter self-assessment and improvement suggestions.
+- **Scholarship preparation:** the original detailed selection options are restored, one area at a time, within the newer design.
 
 Your orange, yellow, green, cyan and blue palette is used throughout. Detailed explanations and progress controls are tucked into expanders.
+
+Version 2.1 also fixes email spacing in Outlook, labels the publication field **Number of published journal papers**, and points information prompts to JCU's website.

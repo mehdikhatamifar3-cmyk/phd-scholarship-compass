@@ -1,8 +1,8 @@
 """Boundary and integrity tests for the supervisor-specific self-check."""
-import itertools
 import json
 import unittest
-from urllib.parse import urlparse,parse_qs
+from urllib.parse import urlparse,parse_qs,unquote
+from compass.content import QUESTIONS
 from compass.candidate import (
     TOPICS,SOLVERS,EMAIL,SCHOLARSHIP,new_candidate,fit_checks,
     scholarship_result,email_draft,email_url,save_candidate,load_candidate,
@@ -71,8 +71,9 @@ class CandidateTests(unittest.TestCase):
         self.assertEqual((result['low'],result['high']),(0,100))
 
     def test_all_scholarship_combinations_are_bounded(self):
-        for codes in itertools.product(*(list(s['options']) for s in SCHOLARSHIP.values())):
-            result=scholarship_result(dict(zip(SCHOLARSHIP,codes)))
+        for question in QUESTIONS:
+          for option in question.options:
+            result=scholarship_result(new_candidate()['scholarship'] | {question.id:option.code})
             self.assertLessEqual(0,result['low'])
             self.assertLessEqual(result['low'],result['high'])
             self.assertLessEqual(result['high'],100)
@@ -86,8 +87,49 @@ class CandidateTests(unittest.TestCase):
     def test_saved_profile_roundtrip_keeps_both_stages(self):
         state=new_candidate()
         state['fit']=prepared()
-        state['scholarship']['project']='working'
+        state['scholarship']['impact']='3'
         self.assertEqual(load_candidate(save_candidate(state).encode()),state)
+
+    def test_mailto_uses_uri_spaces_instead_of_form_plus_signs(self):
+        f=prepared()|{'solvers':['STAR-CCM+']}
+        uri=email_url(f)
+        self.assertNotIn('+',uri)
+        self.assertIn('%20',uri)
+        self.assertIn('%0D%0A',uri)
+        self.assertIn('%2B',uri)
+        # Outlook decodes percent escapes; this deliberately avoids parse_qs,
+        # which would hide a regression by translating '+' to spaces itself.
+        decoded={unquote(k):unquote(v) for k,v in (part.split('=',1) for part in urlparse(uri).query.split('&'))}
+        self.assertEqual(decoded['body'].replace('\r\n','\n'),email_draft(f))
+        self.assertEqual(decoded['subject'],'PhD enquiry — CFD, AI and engineering research')
+
+    def test_journal_heading_is_neutral_in_the_summary_and_email(self):
+        c=check(prepared(),'papers')
+        self.assertEqual(c.title,'Number of published journal papers')
+        self.assertIn('Number of published journal papers: 2 published journal papers',email_draft(prepared()))
+        self.assertNotIn('2–3 journal papers:',email_draft(prepared()))
+
+    def test_coaching_refers_to_the_website_instead_of_grs_contact(self):
+        text=' '.join(c.suggestion for c in fit_checks(prepared()))
+        text+=' '.join(q.help+' '+q.action+' '+q.prepare for q in QUESTIONS)
+        self.assertNotIn('GRS',text)
+
+    def test_legacy_two_stage_profile_preserves_fit_without_inventing_detailed_answers(self):
+        state=new_candidate()
+        state['fit']=prepared()
+        state['project']={'topic':'Battery cooling','benefit':'Safer operation'}
+        state['scholarship']={'academic':'outstanding','skills':'strong','project':'working','team':'developing'}
+        old=json.dumps({'schema_version':2,'candidate':state}).encode()
+        loaded=load_candidate(old)
+        self.assertEqual(loaded['fit'],state['fit'])
+        self.assertEqual(loaded['project'],state['project'])
+        self.assertEqual(loaded['scholarship'],new_candidate()['scholarship'])
+
+    def test_original_detailed_profile_can_be_restored(self):
+        from compass.profiles import blank_answers,CONTEXT_DEFAULTS,serialise
+        answers=blank_answers()|{'grades':'strong','outputs':'3'}
+        loaded=load_candidate(serialise(answers,CONTEXT_DEFAULTS).encode())
+        self.assertEqual(loaded['scholarship'],answers)
 
     def test_corrupt_profiles_and_nonfinite_numbers_are_rejected(self):
         bad=[b'[]',b'invalid',b'{}',b'x'*100001]
