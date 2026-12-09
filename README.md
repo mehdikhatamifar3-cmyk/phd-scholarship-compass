@@ -1,16 +1,22 @@
 # PhD with Dr Mehdi Khatamifar
 
-A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatamifar at JCU](https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2), presented as two animated ticket-style cards.
+A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatamifar at JCU](https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2), presented as three animated ticket-style cards.
 
 ## Install this update
 
-This update ZIP contains **only changed and new files**. Extract its contents over your existing app/repository root, preserving the `compass/`, `tests/` and `.streamlit/` paths. Replace matching files and add the new ones. Keep the existing `requirements.txt` and other files.
+This update ZIP contains **only changed and new files**. Extract its contents over your existing app/repository root, preserving the `compass/`, `tests/`, `static/` and `.streamlit/` paths. Replace matching files and add the new ones. Keep the existing `requirements.txt` and other files. Restart Streamlit after installing this update so the bundled portrait's static route is enabled.
 
 Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
-## Two stages
+## Three cards
 
-Choose **PhD with me** or **Scholarship preparation** from the landing cards. The selected card flips and expands; the other moves to a narrow position at the side. Its questions and live ring appear in a connected workspace below the expanded header. Click the parked card to switch, or **Both paths** to return. Answers are retained between paths.
+Choose **Meet Dr Khatamifar**, **PhD with me** or **Scholarship preparation**. The selected card flips and expands; the other two park in a compact side column. On phones they become two navigation buttons above the open card, stacking on very narrow screens or with enlarged text. Click a parked card to switch, or **All paths** to return. Answers are retained between all three choices.
+
+### Meet Dr Khatamifar
+
+The blue introduction card shows the supervisor's full name, current role and portrait before opening. Its profile panel contains a short introduction, research themes, prominent JCU research/publication and email links, and a button to continue to research fit. This is an introduction without a questionnaire or score ring.
+
+The unmodified headshot is bundled in `static/mehdi_khatamifar.png`, sourced from the [JCU profile's photo endpoint](https://portfolio.jcu.edu.au/api/photos/JCU45775). Streamlit serves it as a static asset, so its image bytes are not sent again with every answer. Profile content was reviewed on 9 December 2026. The following two cards remain separate assessment stages.
 
 ### 1. PhD with me
 
@@ -45,7 +51,7 @@ The supplied palette is used throughout:
 | Cyan | `#00AEDE` |
 | Blue | `#0067AD` |
 
-The reference-inspired design uses a charcoal backdrop, a light research-fit card, an orange scholarship card, a perforated divider, perspective tilt and a 3D flip. The chosen path widens while the other card parks at the edge. On phones, the parked card becomes a compact bar above the selected path. Reduced-motion preferences disable transitions. Front faces are keyboard-accessible buttons; Escape returns to both cards when focus is in the card header.
+The reference-inspired design uses a charcoal backdrop, a blue supervisor card, a light research-fit card, an orange scholarship card, a perforated divider, perspective tilt and a 3D flip. The chosen path widens while the other two cards park at the edge. Reduced-motion preferences disable transitions. Front faces are keyboard-accessible buttons; Escape returns to all cards when focus is in the card header.
 
 Version 3.1 introduces raised, bevelled ring segments, a recessed centre dial and a fine completion track. The enlarged desktop dial is centred on the white workspace edge, so half extends over the charcoal background. The enquiry dial sits on the right edge and the scholarship dial on the left. On narrower screens the ring stays inside the panel and the form and ring stack vertically. Colours transition smoothly as answers change; unanswered and answered-low areas remain distinct. The small inner ticks show answer completion, while orange intensity shows preparation. Both the wedges and the labelled area buttons support navigation, and score changes are announced to screen readers.
 
@@ -82,7 +88,9 @@ The bottom expander exports and restores a JSON profile. Data remains in the app
 
 - `compass/candidate.py`: supervisor preferences, research topics, fit logic, email encoding and profile validation.
 - `compass/content.py` and `compass/engine.py`: original detailed scholarship options, coaching and planning calculations.
-- `streamlit_app.py`: the two-stage workflow.
+- `streamlit_app.py`: the three-card navigation and two assessment stages.
+- `compass/supervisor.py`: the short biography, role, affiliation, research themes and portrait URL.
+- `static/mehdi_khatamifar.png`: the bundled JCU profile portrait.
 - `compass/deck.js` and `compass/deck.css`: the animated cards, routing events, keyboard behaviour and responsive card layout.
 - `compass/ring.js` and `compass/ring.css`: the two ring modes and interactions.
 - `compass/style.css` and `.streamlit/config.toml`: the five-colour visual design.

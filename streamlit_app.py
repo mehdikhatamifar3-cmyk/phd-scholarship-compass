@@ -1,5 +1,6 @@
-"""A simple two-stage PhD enquiry and scholarship planner."""
+"""Meet the supervisor, explore research fit, and prepare for a scholarship."""
 from pathlib import Path
+from html import escape
 import streamlit as st
 
 from compass.candidate import (
@@ -9,6 +10,7 @@ from compass.candidate import (
 )
 from compass.content import QUESTIONS
 from compass.engine import action_plan
+from compass.supervisor import ROLE, UNIVERSITY, BIO, RESEARCH_THEMES, portrait_url
 
 ASSETS = Path(__file__).parent / 'compass'
 st.set_page_config(page_title='PhD with Dr Mehdi Khatamifar',page_icon='🧑‍🔬',layout='wide',initial_sidebar_state='collapsed')
@@ -23,10 +25,13 @@ st.session_state.setdefault('selected_stage',None)
 
 def open_journey():
     choice=st.session_state.get('journey_deck',{}).get('open')
-    if choice in ('fit','scholarship'):
+    if choice in ('about','fit','scholarship'):
         st.session_state.selected_stage=choice
     elif choice=='home':
         st.session_state.selected_stage=None
+
+def choose_journey(stage):
+    st.session_state.selected_stage=stage
 
 def save_fit(name):
     value=st.session_state['candidate_fit_'+name]
@@ -101,7 +106,7 @@ ring=st.components.v2.component('khatamifar_candidate_ring',html='<div id="compa
 
 deck=st.components.v2.component('khatamifar_journey_deck',html='<div id="journey-deck-root"></div>',css=(ASSETS/'deck.css').read_text(),js=(ASSETS/'deck.js').read_text())
 
-st.markdown('''<div class="site-nav"><span class="wordmark">MEHDI<span class="wordmark-dot"></span>JCU</span><span class="nav-note">CFD · CODING · ARTIFICIAL INTELLIGENCE</span><a href="https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2" target="_blank" rel="noopener noreferrer">Research profile ↗</a></div><header class="hero"><div class="eyebrow">PHD OPPORTUNITIES · DR MEHDI KHATAMIFAR</div><h1>Your next<br><span>research chapter.</span></h1><p>Find your fit. Build your application.<br>Choose where you want to begin.</p></header>''',unsafe_allow_html=True)
+st.markdown('''<div class="site-nav"><span class="wordmark">MEHDI<span class="wordmark-dot"></span>JCU</span><span class="nav-note">CFD · CODING · ARTIFICIAL INTELLIGENCE</span><a href="https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2" target="_blank" rel="noopener noreferrer">Research profile ↗</a></div><header class="hero"><div class="eyebrow">PHD OPPORTUNITIES · DR MEHDI KHATAMIFAR</div><h1>Your next<br><span>research chapter.</span></h1><p>Meet me. Find your fit. Build your application.<br>Choose where you want to begin.</p></header>''',unsafe_allow_html=True)
 
 fit=st.session_state.candidate['fit']
 checks=fit_checks(fit)
@@ -109,11 +114,27 @@ met=sum(c.met for c in checks)
 
 selected_stage=st.session_state.selected_stage
 preview=scholarship_result(st.session_state.candidate['scholarship'])
-deck(key='journey_deck',data={'active':selected_stage,'fitStarted':any(c.strength is not None for c in checks),'fitMet':met,'scholarStarted':preview['started'],'low':preview['low'],'high':preview['high']},on_open_change=open_journey)
+portrait=portrait_url(st.get_option('server.baseUrlPath'))
+deck(key='journey_deck',data={'active':selected_stage,'portraitUrl':portrait,'role':ROLE,'university':UNIVERSITY,'fitStarted':any(c.strength is not None for c in checks),'fitMet':met,'scholarStarted':preview['started'],'low':preview['low'],'high':preview['high']},on_open_change=open_journey)
 
 if selected_stage:
     with st.container(key=selected_stage+'_workspace'):
-        if selected_stage=='fit':
+        if selected_stage=='about':
+            photo_col,bio_col=st.columns([.65,1.75],gap='large')
+            with photo_col:
+                st.markdown(f'<figure class="supervisor-photo"><img src="{escape(portrait,quote=True)}" alt="{escape(NAME,quote=True)}" width="160" height="160"></figure>',unsafe_allow_html=True)
+            with bio_col:
+                st.subheader('Engineering research with practical impact')
+                st.write(BIO)
+                st.markdown('<div class="research-themes">'+''.join(f'<span>{escape(theme)}</span>' for theme in RESEARCH_THEMES)+'</div>',unsafe_allow_html=True)
+                st.write('Explore my research and publications, then bring one problem you would like to investigate.')
+            profile_col,email_col=st.columns([1.5,1],gap='medium')
+            profile_col.link_button('View my research & publications ↗',PROFILE,type='primary',width='stretch')
+            with email_col, st.container(key='supervisor_email'):
+                st.link_button('Email me ↗',f'mailto:{EMAIL}',width='stretch')
+            st.caption('Include a brief research idea, your CV, academic record and examples of your work in an enquiry.')
+            st.button('Explore my research fit →',on_click=choose_journey,args=('fit',),width='stretch')
+        elif selected_stage=='fit':
             st.markdown('<div class="target-strip"><span><b>CFD</b> + a solver</span><span><b>Coding</b> + AI / ML</span><span><b>GPA &gt;85%</b></span><span><b>Published papers</b> · target 2–3</span><span><b>English</b> proficiency</span></div>',unsafe_allow_html=True)
             st.caption('These are my preferences for an initial PhD discussion. JCU confirms formal admission, qualification equivalence and scholarship decisions.')
             left,right=st.columns([1.35,0.9],gap='large')

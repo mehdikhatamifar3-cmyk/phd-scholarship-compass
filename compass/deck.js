@@ -3,24 +3,39 @@ export default function ({parentElement, data, setTriggerValue}) {
   if (!root._journey) {
     root.innerHTML = `
       <div class="path-deck" data-active="home" aria-label="Choose your research path">
+        <article class="path-card about-card" data-stage="about" data-state="closed">
+          <button class="card-front" type="button" aria-label="Meet Dr Khatamifar" aria-expanded="false">
+            <span class="card-top"><span>01 / MEET YOUR SUPERVISOR</span><span class="corner-arrow" aria-hidden="true">↗</span></span>
+            <img class="card-portrait" alt="Dr Mehdi Khatamifar" width="88" height="88" decoding="async">
+            <span class="card-title">Dr Mehdi<br>Khatamifar.</span><span class="parked-title">Meet me</span>
+            <span class="card-description">Senior Lecturer<br>Mechanical Engineering<br>James Cook University</span>
+            <span class="card-tags"><span>CFD</span><span>FEM</span><span>AI / ML</span></span>
+            <span class="ticket-seam" aria-hidden="true"></span>
+            <span class="card-bottom"><span><b>Meet your supervisor</b><small>Research & contact</small></span><span class="open-arrow" aria-hidden="true">↗</span></span>
+          </button>
+          <div class="card-back" aria-hidden="true" inert>
+            <div class="back-toolbar"><span class="back-step"><i></i>01 / MEET YOUR SUPERVISOR</span><button class="back-home" type="button" aria-label="Back to all cards">← All paths</button></div>
+            <h2>Meet Dr Mehdi Khatamifar.</h2><p>Senior Lecturer in Mechanical Engineering · James Cook University.</p>
+          </div>
+        </article>
         <article class="path-card fit-card" data-stage="fit" data-state="closed">
           <button class="card-front" type="button" aria-label="Open PhD with me" aria-expanded="false">
-            <span class="card-top"><span>01 / START WITH THE FIT</span><span class="corner-arrow" aria-hidden="true">↗</span></span>
+            <span class="card-top"><span>02 / START WITH THE FIT</span><span class="corner-arrow" aria-hidden="true">↗</span></span>
             <span class="card-symbol" aria-hidden="true"><svg viewBox="0 0 90 76"><circle cx="45" cy="38" r="25" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="45" cy="38" rx="41" ry="13" fill="none" stroke="currentColor" stroke-width="2" transform="rotate(-35 45 38)"/><circle cx="45" cy="38" r="6" fill="currentColor"/><circle cx="13" cy="57" r="5" fill="#F2C327"/></svg></span>
-            <span class="card-title">PhD<br>with me.</span><span class="parked-title">PhD with me</span>
+            <span class="card-title">PhD<br>with me.</span><span class="parked-title">Research fit</span>
             <span class="card-description">Find where your interests and experience meet my engineering research.</span>
             <span class="card-tags"><span>CFD</span><span>CODING</span><span>AI / ML</span></span>
             <span class="ticket-seam" aria-hidden="true"></span>
             <span class="card-bottom"><span><b>Explore your research fit</b><small class="fit-summary">8 areas · one conversation</small></span><span class="open-arrow" aria-hidden="true">↗</span></span>
           </button>
           <div class="card-back" aria-hidden="true" inert>
-            <div class="back-toolbar"><span class="back-step"><i></i>01 / PHD WITH ME</span><button class="back-home" type="button" aria-label="Back to both cards">← Both paths</button></div>
+            <div class="back-toolbar"><span class="back-step"><i></i>02 / PHD WITH ME</span><button class="back-home" type="button" aria-label="Back to all cards">← All paths</button></div>
             <h2>Start with your research fit.</h2><p>Explore your interests, technical experience and qualifications. Your ring updates as you go.</p>
           </div>
         </article>
         <article class="path-card scholarship-card" data-stage="scholarship" data-state="closed">
           <button class="card-front" type="button" aria-label="Open scholarship preparation" aria-expanded="false">
-            <span class="card-top"><span>02 / BUILD THE APPLICATION</span><span class="corner-arrow" aria-hidden="true">↗</span></span>
+            <span class="card-top"><span>03 / BUILD THE APPLICATION</span><span class="corner-arrow" aria-hidden="true">↗</span></span>
             <span class="card-symbol" aria-hidden="true"><svg viewBox="0 0 90 76"><circle cx="45" cy="38" r="27" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="80 10 35 10 25 10" transform="rotate(-90 45 38)"/><path d="m35 39 8 8 15-18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             <span class="card-title">Scholarship<br>preparation.</span><span class="parked-title">Scholarships</span>
             <span class="card-description">See what is taking shape, what needs work and where to focus next.</span>
@@ -29,7 +44,7 @@ export default function ({parentElement, data, setTriggerValue}) {
             <span class="card-bottom"><span><b>Shape a stronger application</b><small class="scholar-summary">4 areas · 21 guided choices</small></span><span class="open-arrow" aria-hidden="true">↗</span></span>
           </button>
           <div class="card-back" aria-hidden="true" inert>
-            <div class="back-toolbar"><span class="back-step"><i></i>02 / SCHOLARSHIP PREPARATION</span><button class="back-home" type="button" aria-label="Back to both cards">← Both paths</button></div>
+            <div class="back-toolbar"><span class="back-step"><i></i>03 / SCHOLARSHIP PREPARATION</span><button class="back-home" type="button" aria-label="Back to all cards">← All paths</button></div>
             <h2>Build your scholarship picture.</h2><p>Make the detailed selections, explore your indicative range and choose a useful next step.</p>
           </div>
         </article>
@@ -39,7 +54,7 @@ export default function ({parentElement, data, setTriggerValue}) {
     const state = {active:null, serverActive:undefined, emit:setTriggerValue};
     const deck = root.querySelector('.path-deck');
     const setActive = (stage, notify=false) => {
-      const next = stage==='fit' || stage==='scholarship' ? stage : null;
+      const next = ['about','fit','scholarship'].includes(stage) ? stage : null;
       state.active=next;
       deck.dataset.active=next || 'home';
       for (const card of root.querySelectorAll('.path-card')) {
@@ -71,6 +86,12 @@ export default function ({parentElement, data, setTriggerValue}) {
   }
   const state=root._journey;
   state.emit=setTriggerValue;
+  const portrait=root.querySelector('.card-portrait');
+  if (data.portraitUrl && portrait.getAttribute('src')!==data.portraitUrl) portrait.src=data.portraitUrl;
+  if (data.role && data.university) {
+    root.querySelector('.about-card .card-description').replaceChildren(document.createTextNode(data.role),document.createElement('br'),document.createTextNode(data.university));
+    root.querySelector('.about-card .card-back p').textContent=`${data.role} · ${data.university}.`;
+  }
   const serverActive=data.active || null;
   if (serverActive!==state.serverActive) {
     state.serverActive=serverActive;

@@ -1,10 +1,12 @@
-# Two-stage planning model — version 3.2
+# Two-stage planning model — version 3.3
 
 Source review: 9 December 2026.
 
 ## Card navigation
 
-Two ticket-style cards replace the tab bar. Opening a card flips its front face and widens the selection while parking the other card at the side. The relevant native Streamlit questions and existing live ring appear in a connected workspace below the expanded header. The parked card switches paths, and Both paths returns to the landing layout. On mobile, the parked card becomes a short bar. Animation is disabled for reduced-motion preferences.
+Three ticket-style cards provide an introduction and two assessment stages. The blue supervisor card opens a profile panel with a portrait, biography, research themes, JCU profile/publication link and email link. It has no assessment inputs or score ring. The two existing cards open research-fit questions and scholarship preparation.
+
+Opening a card flips its front face and widens the selection while parking the other two cards in a side column. The corresponding native Streamlit workspace appears below the expanded header. Parked cards switch paths, and All paths returns to the landing layout. On mobile, parked cards become short navigation buttons, stacking when space is limited. Animation is disabled for reduced-motion preferences. The portrait is served from the bundled static asset; the app does not upload candidate data to the research-profile website.
 
 This is a presentation and navigation update. The enquiry preferences, original scholarship calculations, corrected mailto encoding and schema-3 profiles are unchanged. Answer dictionaries are kept independently of the visible widgets so switching cards does not discard selections.
 

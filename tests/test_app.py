@@ -31,6 +31,28 @@ class AppTests(unittest.TestCase):
         self.assertEqual(len(self.app.sidebar.selectbox),0)
         self.assertEqual(len([s for s in self.app.selectbox if s.key.startswith('candidate_scholar_')]),0)
 
+    def test_about_is_an_introduction_with_profile_and_email_links(self):
+        from compass.candidate import PROFILE,EMAIL
+        from compass.supervisor import BIO
+        self.select_stage('about')
+        a=self.app
+        self.assertEqual(len(a.selectbox),0)
+        self.assertEqual(len(a.radio),0)
+        self.assertEqual(len(a.number_input),0)
+        self.assertTrue(any(x.value==BIO for x in a.markdown))
+        self.assertTrue(any(x.url==PROFILE for x in a.get('link_button')))
+        self.assertTrue(any(x.url=='mailto:'+EMAIL for x in a.get('link_button')))
+        self.clean()
+
+    def test_about_continue_opens_fit_and_keeps_existing_answers(self):
+        a=self.app
+        a.selectbox(key='candidate_fit_degree').select('honours').run()
+        self.select_stage('about')
+        next(b for b in a.button if b.label=='Explore my research fit →').click().run()
+        self.assertEqual(a.session_state['selected_stage'],'fit')
+        self.assertEqual(a.selectbox(key='candidate_fit_degree').value,'honours')
+        self.clean()
+
     def test_complete_enquiry_path(self):
         a=self.app
         a.multiselect(key='candidate_fit_interests').set_value([TOPICS[0]]).run()
@@ -109,6 +131,7 @@ class AppTests(unittest.TestCase):
         a.selectbox(key='candidate_fit_degree').select('honours').run()
         self.select_stage('scholarship')
         a.selectbox(key='candidate_scholar_grades').select('strong').run()
+        self.select_stage('about')
         self.select_stage('fit')
         self.assertEqual(a.selectbox(key='candidate_fit_degree').value,'honours')
         self.select_stage('scholarship')

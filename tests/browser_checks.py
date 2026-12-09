@@ -60,10 +60,30 @@ def main():
         readout=page.locator('.dial-readout').bounding_box()
         assert readout['height']<=dial['width']*214/480+3,{'dial':dial,'readout':readout}
     def choose_option(page,name,option):
+        page.wait_for_timeout(800)  # Complete the 700 ms card/layout transition.
         field=page.get_by_role('combobox',name=name,exact=True)
         field.scroll_into_view_if_needed()
+        page.wait_for_timeout(150)
         field.locator('..').get_by_role('button',name='Open',exact=True).click()
         page.get_by_role('option',name=option,exact=True).click()
+    def profile_check(page):
+        panel=page.locator('.st-key-about_workspace')
+        panel.wait_for(timeout=20000)
+        assert page.locator('.score-dial').count()==0
+        assert page.get_by_role('combobox').count()==0
+        expect(panel.get_by_role('link',name='View my research & publications ↗',exact=True)).to_have_attribute('href','https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2')
+        expect(panel.get_by_role('link',name='Email me ↗',exact=True)).to_have_attribute('href','mailto:mehdi.khatamifar2@jcu.edu.au')
+        image=panel.locator('img')
+        expect(image).to_be_visible()
+        image.evaluate('e=>e.decode()')
+        assert image.evaluate('e=>e.naturalWidth>0')
+        assert image.get_attribute('src').endswith('/app/static/mehdi_khatamifar.png')
+        no_overflow(page)
+    def parked_cards_fit(page):
+        cards=page.locator('.path-card[data-state="parked"] .card-front')
+        assert cards.count()==2
+        for i in range(cards.count()):
+            assert cards.nth(i).evaluate('e=>e.scrollHeight<=e.clientHeight+2'),'Clipped parked card text'
     with tempfile.TemporaryFile(mode='w+t') as log:
         server=subprocess.Popen([sys.executable,'-m','streamlit','run','streamlit_app.py','--server.headless','true','--server.port',str(args.port),'--server.address','127.0.0.1'],cwd=project,stdout=log,stderr=subprocess.STDOUT)
         try:
@@ -82,17 +102,25 @@ def main():
                 page.on('pageerror',lambda e:errors.append(str(e)))
                 page.goto(url)
                 page.locator('.path-deck').wait_for(timeout=25000)
-                assert page.locator('.path-card').count()==2
+                assert page.locator('.path-card').count()==3
                 assert page.locator('.st-key-fit_workspace').count()==0
                 closed_width=page.locator('[data-stage="fit"]').bounding_box()['width']
                 readable_cards(page)
+                page.locator('.card-portrait').evaluate('e=>e.decode()')
+                assert page.locator('.card-portrait').evaluate('e=>e.naturalWidth>0')
                 capture(page,'desktop_landing_final')
-                page.get_by_role('button',name='Open PhD with me',exact=True).click()
+                page.get_by_role('button',name='Meet Dr Khatamifar',exact=True).click()
+                profile_check(page)
+                page.wait_for_timeout(800)
+                parked_cards_fit(page)
+                capture(page,'desktop_about_final')
+                page.get_by_role('button',name='Explore my research fit →',exact=True).click()
                 page.locator('.st-key-fit_workspace').wait_for(timeout=20000)
                 page.wait_for_timeout(800)  # Let the 700 ms card transition settle.
                 open_width=page.locator('[data-stage="fit"]').bounding_box()['width']
                 parked_width=page.locator('[data-stage="scholarship"]').bounding_box()['width']
                 assert open_width>closed_width and parked_width<closed_width
+                parked_cards_fit(page)
                 page.locator('.score-dial').wait_for()
                 fit_geometry=dial_geometry(page,'right')
                 assert page.locator('.ring-sector[data-answered="false"]').count()==8
@@ -103,6 +131,10 @@ def main():
                 choose_option(page,'Your qualification and research background',"Research master's")
                 expect(page.locator('.centre-score')).to_have_text('1 / 8',timeout=15000)
                 expect(page.locator('g[data-area="degree"]')).to_have_attribute('data-colour','rgb(204,59,26)')
+                page.get_by_role('button',name='Meet Dr Khatamifar',exact=True).click()
+                profile_check(page)
+                page.get_by_role('button',name='Open PhD with me',exact=True).click()
+                expect(page.locator('.centre-score')).to_have_text('1 / 8',timeout=15000)
                 # This segment lies over the dark canvas, outside the white panel.
                 page.locator('g[data-area="cfd"] .sector-number').click()
                 expect(page.get_by_role('combobox',name='Your experience with CFD')).to_be_visible()
@@ -126,12 +158,12 @@ def main():
                 expect(field).to_have_value("Research master's")
                 page.wait_for_timeout(800)
                 capture(page,'desktop_fit_final')
-                page.get_by_role('button',name='Back to both cards',exact=True).click()
+                page.get_by_role('button',name='Back to all cards',exact=True).click()
                 expect(page.locator('.path-deck')).to_have_attribute('data-active','home')
                 page.get_by_role('button',name='Open scholarship preparation',exact=True).focus()
                 page.keyboard.press('Enter')
                 page.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
-                page.get_by_role('button',name='Back to both cards',exact=True).focus()
+                page.get_by_role('button',name='Back to all cards',exact=True).focus()
                 page.keyboard.press('Escape')
                 expect(page.locator('.path-deck')).to_have_attribute('data-active','home')
                 mobile=browser.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
@@ -140,6 +172,11 @@ def main():
                 mobile.locator('.path-deck').wait_for(timeout=25000)
                 readable_cards(mobile)
                 capture(mobile,'mobile_landing_final')
+                mobile.get_by_role('button',name='Meet Dr Khatamifar',exact=True).click()
+                profile_check(mobile)
+                mobile.wait_for_timeout(800)
+                parked_cards_fit(mobile)
+                capture(mobile,'mobile_about_final')
                 mobile.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                 mobile.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
                 mobile.wait_for_timeout(800)
@@ -167,9 +204,12 @@ def main():
                     viewport.goto(url)
                     viewport.locator('.path-deck').wait_for(timeout=25000)
                     readable_cards(viewport)
-                    viewport.get_by_role('button',name='Open PhD with me',exact=True).click()
+                    viewport.get_by_role('button',name='Meet Dr Khatamifar',exact=True).click()
+                    profile_check(viewport)
+                    viewport.get_by_role('button',name='Explore my research fit →',exact=True).click()
                     viewport.locator('.score-dial').wait_for(timeout=20000)
                     viewport.wait_for_timeout(800)
+                    parked_cards_fit(viewport)
                     no_overflow(viewport)
                     readout_fits(viewport)
                     viewport.get_by_role('button',name='Open scholarship preparation',exact=True).click()
@@ -188,10 +228,15 @@ def main():
                     large.wait_for_timeout(800)
                     readable_cards(large)
                     no_overflow(large)
+                    large.get_by_role('button',name='Meet Dr Khatamifar',exact=True).click()
+                    profile_check(large)
+                    large.wait_for_timeout(800)
+                    parked_cards_fit(large)
                     for name,workspace in (('Open PhD with me','fit'),('Open scholarship preparation','scholarship')):
                         large.get_by_role('button',name=name,exact=True).click()
                         large.locator('.st-key-'+workspace+'_workspace .score-dial').wait_for(timeout=20000)
                         large.wait_for_timeout(800)
+                        parked_cards_fit(large)
                         no_overflow(large)
                         readout_fits(large)
                     capture(large,f'text_200_percent_{width}')
@@ -206,7 +251,7 @@ def main():
                 assert duration=='0s'
                 assert not errors,errors
                 browser.close()
-                print(json.dumps({'desktop_card_width_before':round(closed_width),'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'desktop_type_px':desktop_type,'mobile_type_px':mobile_type,'text_200_percent_widths':enlarged,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
+                print(json.dumps({'landing_cards':3,'profile_links_and_bundled_portrait':True,'about_has_no_score':True,'desktop_card_width_before':round(closed_width),'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'desktop_type_px':desktop_type,'mobile_type_px':mobile_type,'text_200_percent_widths':enlarged,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
         finally:
             server.terminate()
             try:
