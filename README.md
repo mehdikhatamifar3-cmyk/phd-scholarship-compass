@@ -4,7 +4,7 @@ A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatami
 
 ## Install this update
 
-This update ZIP contains **only changed and new files**. Extract its contents over your existing app/repository root, preserving the `compass/`, `tests/`, `static/` and `.streamlit/` paths. Replace matching files and add the new ones. Keep the existing `requirements.txt` and other files. Restart Streamlit after installing this update so the bundled portrait's static route is enabled.
+This update ZIP contains **only changed and new files**. Extract its contents over your existing app/repository root, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones, including `compass/portrait_data.py`. Keep the existing `requirements.txt` and other files. The photo no longer requires a static-file route or a separate image upload. Deploy or rerun the updated app, then refresh the page.
 
 Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
@@ -16,7 +16,7 @@ Choose **Meet Dr Khatamifar**, **PhD with me** or **Scholarship preparation**. T
 
 The blue introduction card shows the supervisor's full name, current role and portrait before opening. Its profile panel contains a short introduction, research themes, prominent JCU research/publication and email links, and a button to continue to research fit. This is an introduction without a questionnaire or score ring.
 
-The unmodified headshot is bundled in `static/mehdi_khatamifar.png`, sourced from the [JCU profile's photo endpoint](https://portfolio.jcu.edu.au/api/photos/JCU45775). Streamlit serves it as a static asset, so its image bytes are not sent again with every answer. Profile content was reviewed on 9 December 2026. The following two cards remain separate assessment stages.
+The display-size headshot is embedded in `compass/portrait_data.py`, prepared from the [JCU profile's portrait](https://portfolio.jcu.edu.au/api/photos/JCU45775). Both the landing card and profile panel use its small data URI. This avoids deployment-path and static-serving dependencies. The original file may remain in an existing repository, but is no longer needed at runtime. Profile content was reviewed on 9 December 2026. The following two cards remain separate assessment stages.
 
 ### 1. PhD with me
 
@@ -52,6 +52,8 @@ The supplied palette is used throughout:
 | Blue | `#0067AD` |
 
 The reference-inspired design uses a charcoal backdrop, a blue supervisor card, a light research-fit card, an orange scholarship card, a perforated divider, perspective tilt and a 3D flip. The chosen path widens while the other two cards park at the edge. Reduced-motion preferences disable transitions. Front faces are keyboard-accessible buttons; Escape returns to all cards when focus is in the card header.
+
+The PhD card uses a CFD-inspired airflow icon in blue and cyan with an orange accent. Primary buttons are orange with dark text; secondary buttons are blue with white text. Disabled buttons remain muted and keyboard focus uses cyan. These colours, selected radios and progress fills are set explicitly in the app CSS so a different host theme does not turn them red. The summary badges above the research-fit questions have been removed; the preference thresholds remain in the questions and coaching. Research themes in the profile are shown as plain text.
 
 Version 3.1 introduces raised, bevelled ring segments, a recessed centre dial and a fine completion track. The enlarged desktop dial is centred on the white workspace edge, so half extends over the charcoal background. The enquiry dial sits on the right edge and the scholarship dial on the left. On narrower screens the ring stays inside the panel and the form and ring stack vertically. Colours transition smoothly as answers change; unanswered and answered-low areas remain distinct. The small inner ticks show answer completion, while orange intensity shows preparation. Both the wedges and the labelled area buttons support navigation, and score changes are announced to screen readers.
 
@@ -89,8 +91,8 @@ The bottom expander exports and restores a JSON profile. Data remains in the app
 - `compass/candidate.py`: supervisor preferences, research topics, fit logic, email encoding and profile validation.
 - `compass/content.py` and `compass/engine.py`: original detailed scholarship options, coaching and planning calculations.
 - `streamlit_app.py`: the three-card navigation and two assessment stages.
-- `compass/supervisor.py`: the short biography, role, affiliation, research themes and portrait URL.
-- `static/mehdi_khatamifar.png`: the bundled JCU profile portrait.
+- `compass/supervisor.py`: the short biography, role, affiliation, research themes and portrait helper.
+- `compass/portrait_data.py`: the embedded display-size JCU portrait.
 - `compass/deck.js` and `compass/deck.css`: the animated cards, routing events, keyboard behaviour and responsive card layout.
 - `compass/ring.js` and `compass/ring.css`: the two ring modes and interactions.
 - `compass/style.css` and `.streamlit/config.toml`: the five-colour visual design.

@@ -42,6 +42,7 @@ class AppTests(unittest.TestCase):
         self.assertTrue(any(x.value==BIO for x in a.markdown))
         self.assertTrue(any(x.url==PROFILE for x in a.get('link_button')))
         self.assertTrue(any(x.url=='mailto:'+EMAIL for x in a.get('link_button')))
+        self.assertTrue(any('src="data:image/jpeg;base64,' in x.value for x in a.markdown))
         self.clean()
 
     def test_about_continue_opens_fit_and_keeps_existing_answers(self):

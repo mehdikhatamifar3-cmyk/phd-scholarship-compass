@@ -1,4 +1,4 @@
-# Two-stage planning model — version 3.3
+# Two-stage planning model — version 3.4
 
 Source review: 9 December 2026.
 
@@ -6,7 +6,9 @@ Source review: 9 December 2026.
 
 Three ticket-style cards provide an introduction and two assessment stages. The blue supervisor card opens a profile panel with a portrait, biography, research themes, JCU profile/publication link and email link. It has no assessment inputs or score ring. The two existing cards open research-fit questions and scholarship preparation.
 
-Opening a card flips its front face and widens the selection while parking the other two cards in a side column. The corresponding native Streamlit workspace appears below the expanded header. Parked cards switch paths, and All paths returns to the landing layout. On mobile, parked cards become short navigation buttons, stacking when space is limited. Animation is disabled for reduced-motion preferences. The portrait is served from the bundled static asset; the app does not upload candidate data to the research-profile website.
+Opening a card flips its front face and widens the selection while parking the other two cards in a side column. The corresponding native Streamlit workspace appears below the expanded header. Parked cards switch paths, and All paths returns to the landing layout. On mobile, parked cards become short navigation buttons, stacking when space is limited. Animation is disabled for reduced-motion preferences. The display portrait is embedded in the app as a small data URI, without a static route or external image request; the app does not upload candidate data to the research-profile website.
+
+Version 3.4 replaces the atom-style PhD card icon with a CFD airflow graphic, applies the app's orange/blue colours directly to native action controls, removes the passive summary badges above the research-fit form, and presents profile research themes as plain text. These presentation changes do not change any criteria or scores.
 
 This is a presentation and navigation update. The enquiry preferences, original scholarship calculations, corrected mailto encoding and schema-3 profiles are unchanged. Answer dictionaries are kept independently of the visible widgets so switching cards does not discard selections.
 

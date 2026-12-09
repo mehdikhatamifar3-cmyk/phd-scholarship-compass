@@ -9,7 +9,7 @@ async function mount(){
  const dom=new JSDOM('<main><div id="journey-deck-root"></div></main>');
  const render=(await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'))).default;
  const events=[];
- const props={parentElement:dom.window.document.querySelector('main'),data:{active:null,portraitUrl:'/app/static/mehdi_khatamifar.png',fitStarted:false,fitMet:0,scholarStarted:false,low:0,high:100},setTriggerValue:(...args)=>events.push(args)};
+ const props={parentElement:dom.window.document.querySelector('main'),data:{active:null,portraitUrl:'data:image/jpeg;base64,display-photo',fitStarted:false,fitMet:0,scholarStarted:false,low:0,high:100},setTriggerValue:(...args)=>events.push(args)};
  render(props);
  return {doc:dom.window.document,dom,render,props,events};
 }
@@ -35,7 +35,7 @@ test('the supervisor is identified with a name and bundled portrait before openi
  const card=doc.querySelector('[data-stage="about"]');
  assert.match(card.querySelector('.card-title').textContent,/Dr MehdiKhatamifar/);
  assert.equal(card.querySelector('img').getAttribute('alt'),'Dr Mehdi Khatamifar');
- assert.equal(card.querySelector('img').getAttribute('src'),'/app/static/mehdi_khatamifar.png');
+ assert.equal(card.querySelector('img').getAttribute('src'),'data:image/jpeg;base64,display-photo');
  card.querySelector('.card-front').click();
  assert.equal(card.dataset.state,'active');
  assert.equal(doc.querySelectorAll('[data-state="parked"]').length,2);

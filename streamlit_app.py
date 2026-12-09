@@ -10,7 +10,7 @@ from compass.candidate import (
 )
 from compass.content import QUESTIONS
 from compass.engine import action_plan
-from compass.supervisor import ROLE, UNIVERSITY, BIO, RESEARCH_THEMES, portrait_url
+from compass.supervisor import ROLE, UNIVERSITY, BIO, RESEARCH_THEMES, portrait_data_uri
 
 ASSETS = Path(__file__).parent / 'compass'
 st.set_page_config(page_title='PhD with Dr Mehdi Khatamifar',page_icon='🧑‍🔬',layout='wide',initial_sidebar_state='collapsed')
@@ -114,7 +114,7 @@ met=sum(c.met for c in checks)
 
 selected_stage=st.session_state.selected_stage
 preview=scholarship_result(st.session_state.candidate['scholarship'])
-portrait=portrait_url(st.get_option('server.baseUrlPath'))
+portrait=portrait_data_uri()
 deck(key='journey_deck',data={'active':selected_stage,'portraitUrl':portrait,'role':ROLE,'university':UNIVERSITY,'fitStarted':any(c.strength is not None for c in checks),'fitMet':met,'scholarStarted':preview['started'],'low':preview['low'],'high':preview['high']},on_open_change=open_journey)
 
 if selected_stage:
@@ -135,7 +135,6 @@ if selected_stage:
             st.caption('Include a brief research idea, your CV, academic record and examples of your work in an enquiry.')
             st.button('Explore my research fit →',on_click=choose_journey,args=('fit',),width='stretch')
         elif selected_stage=='fit':
-            st.markdown('<div class="target-strip"><span><b>CFD</b> + a solver</span><span><b>Coding</b> + AI / ML</span><span><b>GPA &gt;85%</b></span><span><b>Published papers</b> · target 2–3</span><span><b>English</b> proficiency</span></div>',unsafe_allow_html=True)
             st.caption('These are my preferences for an initial PhD discussion. JCU confirms formal admission, qualification equivalence and scholarship decisions.')
             left,right=st.columns([1.35,0.9],gap='large')
             with left:

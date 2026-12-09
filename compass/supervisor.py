@@ -1,9 +1,9 @@
 """Brief supervisor introduction, reviewed against the JCU profile on 9 Dec 2026.
 
-The unmodified portrait in static/ is from the same public JCU profile:
+The embedded display portrait was prepared from the public JCU profile photo:
 https://portfolio.jcu.edu.au/api/photos/JCU45775
 """
-from .candidate import NAME, EMAIL, PROFILE
+from .portrait_data import PORTRAIT_DATA_URI
 
 ROLE = 'Senior Lecturer in Mechanical Engineering'
 UNIVERSITY = 'James Cook University'
@@ -23,6 +23,6 @@ RESEARCH_THEMES = (
     'Agriculture & aquaculture',
 )
 
-def portrait_url(base_path=''):
-    """Serve the bundled photo without putting image bytes into every rerun."""
-    return '/' + '/'.join(part for part in (base_path.strip('/'), 'app/static/mehdi_khatamifar.png') if part)
+def portrait_data_uri():
+    """Return the small, self-contained photo for any deployment path."""
+    return PORTRAIT_DATA_URI

@@ -18,13 +18,14 @@ def main():
     parser.add_argument('--browser-config',type=Path)
     parser.add_argument('--screenshots',type=Path)
     parser.add_argument('--port',type=int,default=8515)
+    parser.add_argument('--base-path',default='')
     args=parser.parse_args()
     project=Path(__file__).resolve().parents[1]
     config=json.loads(args.browser_config.read_text()) if args.browser_config else {}
     browser_options={'headless':True}
     if config:
         browser_options.update(executable_path=config['executablePath'],args=config.get('args',[]))
-    url=f'http://127.0.0.1:{args.port}'
+    url=f'http://127.0.0.1:{args.port}'+('/'+args.base_path.strip('/') if args.base_path else '')
     if args.screenshots:
         args.screenshots.mkdir(parents=True,exist_ok=True)
     def capture(page,name):
@@ -77,7 +78,12 @@ def main():
         expect(image).to_be_visible()
         image.evaluate('e=>e.decode()')
         assert image.evaluate('e=>e.naturalWidth>0')
-        assert image.get_attribute('src').endswith('/app/static/mehdi_khatamifar.png')
+        assert image.get_attribute('src').startswith('data:image/jpeg;base64,')
+        assert image.evaluate('e=>e.naturalWidth')==320
+        primary=panel.get_by_role('link',name='View my research & publications ↗',exact=True)
+        secondary=panel.get_by_role('link',name='Email me ↗',exact=True)
+        assert primary.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(245, 84, 46)',primary.evaluate('e=>e.outerHTML')
+        assert secondary.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(0, 103, 173)'
         no_overflow(page)
     def parked_cards_fit(page):
         cards=page.locator('.path-card[data-state="parked"] .card-front')
@@ -85,7 +91,11 @@ def main():
         for i in range(cards.count()):
             assert cards.nth(i).evaluate('e=>e.scrollHeight<=e.clientHeight+2'),'Clipped parked card text'
     with tempfile.TemporaryFile(mode='w+t') as log:
-        server=subprocess.Popen([sys.executable,'-m','streamlit','run','streamlit_app.py','--server.headless','true','--server.port',str(args.port),'--server.address','127.0.0.1'],cwd=project,stdout=log,stderr=subprocess.STDOUT)
+        # Reproduce a host whose static route is off and primary theme is red.
+        command=[sys.executable,'-m','streamlit','run','streamlit_app.py','--server.headless','true','--server.port',str(args.port),'--server.address','127.0.0.1','--server.enableStaticServing','false','--theme.primaryColor','#BC344C']
+        if args.base_path:
+            command.extend(['--server.baseUrlPath',args.base_path.strip('/')])
+        server=subprocess.Popen(command,cwd=project,stdout=log,stderr=subprocess.STDOUT)
         try:
             for _ in range(100):
                 try:
@@ -108,6 +118,8 @@ def main():
                 readable_cards(page)
                 page.locator('.card-portrait').evaluate('e=>e.decode()')
                 assert page.locator('.card-portrait').evaluate('e=>e.naturalWidth>0')
+                assert page.locator('.card-portrait').get_attribute('src').startswith('data:image/jpeg;base64,')
+                assert page.locator('.cfd-symbol [data-icon="cfd-flow"]').count()==1
                 capture(page,'desktop_landing_final')
                 page.get_by_role('button',name='Meet Dr Khatamifar',exact=True).click()
                 profile_check(page)
@@ -127,6 +139,10 @@ def main():
                 capture(page,'desktop_fit_grey')
                 no_overflow(page)
                 desktop_type=type_sizes(page)
+                assert page.locator('.target-strip').count()==0
+                next_button=page.get_by_role('button',name='Next →',exact=True)
+                assert next_button.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(245, 84, 46)'
+                assert page.locator('[data-testid="stRadioOption"][data-selected="true"]>div>div:first-child').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(245, 84, 46)'
                 readout_fits(page)
                 choose_option(page,'Your qualification and research background',"Research master's")
                 expect(page.locator('.centre-score')).to_have_text('1 / 8',timeout=15000)
@@ -145,6 +161,7 @@ def main():
                 choose_option(page,'Which recent academic performance band fits your record?','75–84% — assessed or suitable percentage scale')
                 expect(page.locator('.centre-score')).not_to_have_text('Start here',timeout=15000)
                 score=page.locator('.centre-score').text_content()
+                assert page.locator('[data-testid="stProgressBarTrack"]>div').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(245, 84, 46)'
                 page.wait_for_timeout(800)
                 scholarship_geometry=dial_geometry(page,'left')
                 no_overflow(page)
@@ -251,7 +268,7 @@ def main():
                 assert duration=='0s'
                 assert not errors,errors
                 browser.close()
-                print(json.dumps({'landing_cards':3,'profile_links_and_bundled_portrait':True,'about_has_no_score':True,'desktop_card_width_before':round(closed_width),'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'desktop_type_px':desktop_type,'mobile_type_px':mobile_type,'text_200_percent_widths':enlarged,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
+                print(json.dumps({'landing_cards':3,'profile_links_and_embedded_portrait':True,'static_serving_disabled':True,'different_host_theme':True,'deployment_base_path':args.base_path,'button_palette':'orange and blue','fit_summary_chips':False,'cfd_icon':True,'about_has_no_score':True,'desktop_card_width_before':round(closed_width),'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'desktop_type_px':desktop_type,'mobile_type_px':mobile_type,'text_200_percent_widths':enlarged,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
         finally:
             server.terminate()
             try:

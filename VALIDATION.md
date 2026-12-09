@@ -1,4 +1,4 @@
-# Version 3.3 validation
+# Version 3.4 validation
 
 Checked 9 December 2026 with Python 3.12.16, Streamlit 1.68.0 and headless Chromium 158.
 
@@ -10,7 +10,9 @@ Checked 9 December 2026 with Python 3.12.16, Streamlit 1.68.0 and headless Chrom
 **Real-browser workflow checks also passed:**
 
 - Three landing cards render without exposing a questionnaire first. The blue supervisor card displays the full name, role, affiliation and bundled portrait.
-- The supervisor introduction opens without a score ring or assessment inputs. Its portrait loads from the app's own static route, and its profile/publication and email links have the correct destinations.
+- The supervisor introduction opens without a score ring or assessment inputs. Its portrait is a self-contained 320 px JPEG data URI, and its profile/publication and email links have the correct destinations. The portrait decodes on both the landing card and introduction with static-file serving disabled.
+- The deployment checks run with a red host primary theme. Primary buttons still compute to the app orange, secondary buttons to the app blue; selected radios and progress fills also use orange. This verifies the colour fix independently of the host's theme configuration.
+- The research-fit summary badges are absent, the card uses the new CFD airflow icon, and the profile's research themes appear as plain text.
 - The profile's continuation button opens research fit. Visiting the profile between assessment cards preserves the candidate's selections.
 - A selected desktop card expanded from approximately 318 px to 856 px, while the other two narrowed to approximately 129 px and moved into a side column.
 - Selecting a research qualification updated the fit ring to 1/8.
@@ -32,4 +34,4 @@ Desktop landing/open-workspace, phone and tablet layouts were visually inspected
 
 No actual GitHub/Streamlit deployment or Outlook send was performed. The corrected mailto encoding and original scoring rules are retained. Software checks do not verify a candidate's claims or predict scholarship outcomes.
 
-The release ZIP contains only files added or changed since version 3.2, preserving repository-relative paths. The existing colour palette, typography tokens, score-ring assets, scoring, candidate data and production dependencies are unchanged. Card navigation now includes the supervisor introduction. Static serving is enabled for the bundled portrait; restart the app after installing the update.
+The release ZIP contains only files added or changed since version 3.3, preserving repository-relative paths. The palette values, typography tokens, score-ring assets, scoring, candidate data and production dependencies are unchanged. Portrait loading, native control colours, the PhD icon and passive summary labels are updated. Include the new `compass/portrait_data.py` module when deploying; no static-file setup is required for the photo.
