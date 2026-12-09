@@ -1,4 +1,4 @@
-# Two-stage planning model — version 3.1
+# Two-stage planning model — version 3.2
 
 Source review: 9 December 2026.
 
@@ -44,6 +44,8 @@ The fit ring and scholarship range remain separate. Paper counts, solver names, 
 Each scholarship segment's angle follows the outer category weight. Colour follows the internal average of known answers, with the academic planning ceiling applied. Unanswered areas are light grey. Known answers use an orange-only scale: pale peach at the lower end, the app orange at 0.75 strength and deeper orange at full strength. An answered zero is pale peach, so it remains distinct from missing information. The centre and the fine inner tick track show answer completion, which is separate from preparation strength. The fit ring uses eight equal segments and counts preferences rather than questions or marks.
 
 The raised faces, shadows, desktop overlap and smooth colour transitions are visual treatments only. They do not add points or change the meaning of a range. The dial is centred on the card edge on screens at least 1100 px wide; on smaller screens it remains inside the workspace. Retained SVG nodes preserve keyboard focus during answer updates, and a live status region announces changes to the centre value.
+
+Version 3.2 adjusts typography and spacing. Shared relative size tokens cover body text, form labels, supporting text and headings. The ring's centre readout uses HTML over the SVG hub, while the answer-completion line sits below the graphic. These labels resize independently of the drawn wedges. On very narrow dials or with enlarged text, duplicate centre context is reduced; the visible heading, area labels, completion line and live status still supply that context. No question mappings, weights, ranges or preparation strengths change.
 
 The original coaching prompts identify development actions from unknown or lower-level choices. Up to three relevant suggestions are shown in an expander for the current area. They promise no additional marks or funding outcome. Formal review still considers qualifications, opportunity, project detail, priority schemes, competition and available funding.
 

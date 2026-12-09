@@ -49,6 +49,22 @@ The reference-inspired design uses a charcoal backdrop, a light research-fit car
 
 Version 3.1 introduces raised, bevelled ring segments, a recessed centre dial and a fine completion track. The enlarged desktop dial is centred on the white workspace edge, so half extends over the charcoal background. The enquiry dial sits on the right edge and the scholarship dial on the left. On narrower screens the ring stays inside the panel and the form and ring stack vertically. Colours transition smoothly as answers change; unanswered and answered-low areas remain distinct. The small inner ticks show answer completion, while orange intensity shows preparation. Both the wedges and the labelled area buttons support navigation, and score changes are announced to screen readers.
 
+### Typography
+
+Version 3.2 uses one shared type scale across native forms, cards and rings, informed by the [Web Aloha typography guide](https://webaloha.co/website-typography-guide/). It uses Streamlit's bundled Source Sans font with local fallbacks, without an extra font download.
+
+| Role | Default size at a 16 px browser base |
+|---|---|
+| Page title | Fluid 36–60 px |
+| Expanded card heading | Fluid 28–36 px |
+| Form section heading | Fluid 22–26 px |
+| Introduction | 18 px; 16 px on small phones |
+| Body, question labels, controls and action buttons | 16 px |
+| Supporting text and ring area labels | 14 px |
+| Short metadata and decorative overlines | 12 px |
+
+Sizes use relative units. Body copy has a 1.6 line height, reading paragraphs are limited to 66 characters' approximate width, and headings use tighter spacing. Cards grow with their text and stack earlier on small screens. The ring keeps its raised orange design; its HTML centre readout and completion line stay readable independently of the SVG size. The scale can be adjusted through the `--type-*` tokens in `compass/style.css`.
+
 ## Run locally
 
 In the existing project environment:

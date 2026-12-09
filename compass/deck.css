@@ -1,55 +1,69 @@
-#journey-deck-root{--orange:#F5542E;--yellow:#F2C327;--green:#008B6E;--cyan:#00AEDE;--blue:#0067AD;font-family:var(--st-font,Arial,sans-serif);padding:20px 9px 26px;color:#20262a;perspective:1800px;}
+#journey-deck-root{--orange:#F5542E;--yellow:#F2C327;--green:#008B6E;--cyan:#00AEDE;--blue:#0067AD;font-family:var(--font-ui,var(--st-font,Arial,sans-serif));font-size:var(--type-body,1rem);line-height:1.6;padding:20px 9px 26px;color:#20262a;perspective:1800px;}
 .path-deck{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;max-width:900px;margin:0 auto;transition:grid-template-columns .7s cubic-bezier(.22,.75,.2,1),max-width .7s;perspective:1800px;align-items:stretch;}
-.path-card{position:relative;min-width:0;min-height:440px;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,.75,.2,1),min-height .65s;}
+.path-card{position:relative;min-width:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,.75,.2,1),min-height .65s;}
 .card-front,.card-back{box-sizing:border-box;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s cubic-bezier(.22,.75,.2,1),opacity .25s;transform-origin:center;}
-.card-front{appearance:none;-webkit-appearance:none;position:absolute;inset:0;width:100%;height:100%;border:1px solid #fff9;padding:26px 29px;display:flex;flex-direction:column;text-align:left;background:#eef0f2;color:#20262a;font:inherit;cursor:pointer;box-shadow:0 22px 45px #0003;transform:rotateY(0);overflow:hidden;}
+/* Let the real copy determine height, including enlarged browser text. */
+.card-front{appearance:none;-webkit-appearance:none;position:relative;width:100%;height:100%;min-height:35rem;border:1px solid #fff9;padding:1.75rem;display:flex;flex-direction:column;text-align:left;background:#eef0f2;color:#20262a;font:inherit;cursor:pointer;box-shadow:0 22px 45px #0003;transform:rotateY(0);}
 .scholarship-card .card-front{background:var(--orange);border-color:var(--orange);color:#171b1e;}
 .path-card[data-state="closed"]:first-child{transform:rotateY(4deg) rotateZ(-1deg);}
 .path-card[data-state="closed"]:last-child{transform:rotateY(-4deg) rotateZ(1deg);}
 .path-card[data-state="closed"]:hover{transform:translateY(-8px) rotateY(0) rotateZ(0);}
 .card-front:focus-visible{outline:3px solid var(--cyan);outline-offset:5px;}
-.card-top{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:1.45px;font-weight:750;}
-.corner-arrow{font-size:21px;line-height:1;}
-.card-symbol{display:block;width:73px;height:68px;margin-top:14px;color:var(--blue);}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-size:var(--type-meta,.75rem);line-height:1.5;letter-spacing:.09em;font-weight:700;}
+.corner-arrow{font-size:1.5rem;line-height:1;flex-shrink:0;}
+.card-symbol{display:block;width:4.5rem;height:4.25rem;margin-top:1.25rem;color:var(--blue);}
 .scholarship-card .card-symbol{color:#24252a;}
 .card-symbol svg{display:block;width:100%;height:100%;}
-.card-title{display:block;font-size:43px;line-height:.98;letter-spacing:-2px;font-weight:650;margin:12px 0 14px;}
+.card-title{display:block;font-size:clamp(2rem,1.4rem + 1.4vw,2.75rem);line-height:1.08;letter-spacing:-.035em;font-weight:650;margin:1rem 0;overflow-wrap:anywhere;}
 .parked-title{display:none;}
-.card-description{font-size:12px;line-height:1.55;max-width:310px;opacity:.8;}
-.card-tags{display:flex;gap:5px;flex-wrap:wrap;margin:13px 0 0;}
-.card-tags span{font-size:8px;letter-spacing:.7px;border:1px solid #20262a28;border-radius:6px;padding:4px 6px;}
-.ticket-seam{height:0;border-top:2px dotted #20262a66;display:block;position:absolute;bottom:91px;left:13px;right:13px;}
+.card-description{font-size:var(--type-body,1rem);line-height:1.6;max-width:34ch;color:inherit;}
+.card-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0 2rem;}
+.card-tags span{font-size:var(--type-meta,.75rem);line-height:1.45;letter-spacing:.04em;border:1px solid #20262a55;border-radius:6px;padding:.3rem .45rem;}
+.ticket-seam{height:0;border-top:2px dotted #20262a66;display:block;position:relative;align-self:stretch;margin-top:auto;}
 .ticket-seam:before,.ticket-seam:after{content:'';position:absolute;background:#17191b;width:15px;height:15px;border-radius:50%;top:-8px;}
-.ticket-seam:before{left:-22px}.ticket-seam:after{right:-22px}
-.card-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:30px;}
-.card-bottom b{font-size:11px;font-weight:650;display:block;}
-.card-bottom small{font-size:9px;display:block;opacity:.65;margin-top:5px;}
-.open-arrow{display:grid;place-items:center;width:31px;height:31px;flex-shrink:0;background:#23292e;color:white;border-radius:50%;font-size:18px;transition:transform .2s;}
+.ticket-seam:before{left:calc(-1.75rem - 8px)}.ticket-seam:after{right:calc(-1.75rem - 8px)}
+.card-bottom{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding-top:1.25rem;}
+.card-bottom b{font-size:var(--type-body,1rem);line-height:1.45;font-weight:650;display:block;}
+.card-bottom small{font-size:var(--type-small,.875rem);line-height:1.5;display:block;margin-top:.35rem;}
+.open-arrow{display:grid;place-items:center;width:2.5rem;height:2.5rem;flex-shrink:0;background:#23292e;color:white;border-radius:50%;font-size:1.5rem;transition:transform .2s;}
 .card-front:hover .open-arrow{transform:rotate(45deg);}
-.card-back{position:relative;transform:rotateY(180deg);opacity:0;visibility:hidden;height:0;overflow:hidden;padding:0;background:#fffdf8;color:#19364b;}
-.back-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.back-step{display:flex;align-items:center;gap:8px;font-size:9px;letter-spacing:1.3px;font-weight:750;color:#0067AD;}
-.back-step i{height:7px;width:7px;border-radius:50%;background:var(--cyan);}
+.card-back{position:absolute;inset:0;transform:rotateY(180deg);opacity:0;visibility:hidden;height:0;overflow:hidden;padding:0;background:#fffdf8;color:#19364b;}
+.back-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;}
+.back-step{display:flex;align-items:center;gap:.5rem;min-width:0;font-size:var(--type-meta,.75rem);line-height:1.5;letter-spacing:.08em;font-weight:700;color:#0067AD;}
+.back-step i{height:7px;width:7px;flex-shrink:0;border-radius:50%;background:var(--cyan);}
 .scholarship-card .back-step i{background:var(--orange);}
-.back-home{border:1px solid #d6e1e8;color:#4c6677;background:transparent;border-radius:30px;padding:6px 10px;font:inherit;font-size:10px;cursor:pointer;white-space:nowrap;}
+.back-home{margin-left:auto;border:1px solid #b4c6d1;color:#375568;background:transparent;border-radius:2rem;padding:.55rem .8rem;font:inherit;font-size:var(--type-small,.875rem);line-height:1.4;min-height:2.75rem;cursor:pointer;white-space:normal;}
 .back-home:hover,.back-home:focus-visible{background:#e7f7fb;outline:2px solid #00AEDE77;}
-.card-back h2{font-size:27px;line-height:1.13;letter-spacing:-1px;font-weight:650;margin:16px 0 8px;}
-.card-back p{font-size:11px;color:#6e8290;line-height:1.6;margin:0;max-width:660px;}
+.card-back h2{font-size:var(--type-h2,2rem);line-height:1.2;letter-spacing:-.025em;font-weight:650;margin:1.25rem 0 .75rem;text-wrap:balance;overflow-wrap:anywhere;}
+.card-back p{font-size:var(--type-body,1rem);color:#526b7a;line-height:1.6;margin:0;max-width:66ch;}
 .path-deck[data-active="fit"]{grid-template-columns:minmax(0,1fr) 122px;max-width:1160px;}
 .path-deck[data-active="scholarship"]{grid-template-columns:122px minmax(0,1fr);max-width:1160px;}
-.path-card[data-state="active"]{min-height:170px;transform:none;z-index:2;}
-.path-card[data-state="active"] .card-front{transform:rotateY(-180deg);opacity:0;pointer-events:none;}
-.path-card[data-state="active"] .card-back{transform:rotateY(0);opacity:1;visibility:visible;height:auto;min-height:170px;padding:23px 29px 27px;border-radius:17px 17px 0 0;}
-.path-card[data-state="parked"]{min-height:170px;transform:translateX(4px) rotateY(-13deg) rotateZ(2deg);}
+.path-card[data-state="active"]{min-height:13rem;transform:none;z-index:2;}
+.path-card[data-state="active"] .card-front{position:absolute;inset:0;min-height:0;transform:rotateY(-180deg);opacity:0;pointer-events:none;}
+.path-card[data-state="active"] .card-back{position:relative;inset:auto;transform:rotateY(0);opacity:1;visibility:visible;height:auto;min-height:13rem;padding:1.5rem 29px 2rem;border-radius:17px 17px 0 0;overflow:visible;}
+.path-card[data-state="parked"]{min-height:13rem;transform:translateX(4px) rotateY(-13deg) rotateZ(2deg);}
 .path-deck[data-active="scholarship"] .path-card[data-state="parked"]{transform:translateX(-4px) rotateY(13deg) rotateZ(-2deg);}
-.path-card[data-state="parked"] .card-front{padding:15px;align-items:center;justify-content:center;}
+.path-card[data-state="parked"] .card-front{position:absolute;inset:0;min-height:0;padding:1rem;align-items:center;justify-content:center;}
 .path-card[data-state="parked"] .card-title{display:none;}
-.path-card[data-state="parked"] .parked-title{display:block;font-size:17px;line-height:1.1;letter-spacing:-.4px;writing-mode:vertical-rl;transform:rotate(180deg);margin:0;}
-.path-card[data-state="parked"] .card-title br{display:none;}
+.path-card[data-state="parked"] .parked-title{display:block;font-size:var(--type-lead,1.125rem);line-height:1.25;letter-spacing:-.015em;writing-mode:vertical-rl;transform:rotate(180deg);margin:0;}
 .path-card[data-state="parked"] .card-top,.path-card[data-state="parked"] .card-symbol,.path-card[data-state="parked"] .card-description,.path-card[data-state="parked"] .card-tags,.path-card[data-state="parked"] .ticket-seam,.path-card[data-state="parked"] .card-bottom{display:none;}
-.deck-hint{text-align:center;font-size:10px;color:#8d969a;letter-spacing:.2px;margin:26px 0 0;}
+.deck-hint{text-align:center;font-size:var(--type-small,.875rem);line-height:1.55;color:#aab8c0;margin:1.75rem auto 0;max-width:50ch;text-wrap:balance;}
 .deck-hint[hidden]{display:none;}
-.hint-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--yellow);margin-right:7px;}
-@media(max-width:720px){.path-deck{gap:15px;}.card-front{padding:23px 20px;}.card-title{font-size:35px;letter-spacing:-1.5px;}.path-card{min-height:425px;}.card-description{font-size:11px;}.path-deck[data-active="fit"]{grid-template-columns:minmax(0,1fr) 72px;}.path-deck[data-active="scholarship"]{grid-template-columns:72px minmax(0,1fr);}.card-back h2{font-size:23px;}.path-card[data-state="active"] .card-back{padding:20px;}.back-step{font-size:8px;letter-spacing:.7px;}}
-@media(max-width:500px){#journey-deck-root{padding:12px 0 23px;}.path-deck{grid-template-columns:1fr;gap:16px;max-width:370px;}.path-card{min-height:352px;}.card-front{padding:21px 25px;}.card-symbol{position:absolute;width:69px;right:21px;top:42px;}.card-title{font-size:38px;margin-top:27px;}.card-description{max-width:240px;}.card-tags{margin-top:11px;}.path-deck[data-active="fit"],.path-deck[data-active="scholarship"]{grid-template-columns:1fr;max-width:none;gap:12px;}.path-card[data-state="parked"]{min-height:60px;transform:none!important;}.path-card[data-state="parked"] .parked-title{writing-mode:horizontal-tb;transform:none;font-size:17px;}.path-card[data-state="parked"] .card-front{padding:14px;}.path-card[data-state="active"]{order:2;min-height:180px;}.path-card[data-state="parked"]{order:1;}.path-card[data-state="active"] .card-back{min-height:180px;padding:20px 18px 25px;}.back-step{font-size:7px;}.back-home{font-size:9px;}.card-back h2{font-size:23px;}}
+.hint-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--yellow);margin-right:.5rem;}
+@media(max-width:720px){
+ #journey-deck-root{padding:12px 0 23px;}
+ .path-deck{grid-template-columns:1fr;gap:20px;max-width:32rem;}
+ .card-front{min-height:32rem;padding:1.5rem;}
+ .ticket-seam:before{left:calc(-1.5rem - 8px)}.ticket-seam:after{right:calc(-1.5rem - 8px)}
+ .card-symbol{margin-top:1rem;}
+ .card-title{font-size:clamp(2rem,1.5rem + 2vw,2.75rem);}
+ .path-deck[data-active="fit"],.path-deck[data-active="scholarship"]{grid-template-columns:1fr;max-width:none;gap:12px;}
+ .path-card[data-state="parked"]{order:1;min-height:4.5rem;transform:none!important;}
+ .path-card[data-state="parked"] .parked-title{writing-mode:horizontal-tb;transform:none;font-size:var(--type-lead,1.125rem);}
+ .path-card[data-state="parked"] .card-front{padding:.75rem 1rem;}
+ .path-card[data-state="active"]{order:2;min-height:0;}
+ .path-card[data-state="active"] .card-back{min-height:0;padding:1.25rem 20px 2rem;}
+ .back-step{letter-spacing:.06em;}
+}
+@media(max-width:400px){.path-card[data-state="active"] .card-back{padding:1.25rem 15px 2rem;}.card-front{padding:1.25rem;}.ticket-seam:before{left:calc(-1.25rem - 8px)}.ticket-seam:after{right:calc(-1.25rem - 8px)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}.path-card{transform:none!important;}}

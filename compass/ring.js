@@ -110,18 +110,21 @@ export default function ({ parentElement, data, setTriggerValue }) {
     centre.append(node('circle', {cx: 240, cy: 243, r: 107, fill: '#77868e30'}),
       node('circle', {cx: 240, cy: 240, r: 107, fill: '#e5e9e9', stroke: '#fff', 'stroke-width': 1.4}),
       node('circle', {cx: 240, cy: 240, r: 100, fill: 'url(#dial-hub)', stroke: '#fff', 'stroke-width': 1.4}));
-    const kicker = node('text', {x: 240, y: 208, 'text-anchor': 'middle', class: 'centre-kicker'});
-    const score = node('text', {x: 240, y: 250, 'text-anchor': 'middle', class: 'centre-score'});
-    const detail = node('text', {x: 240, y: 273, 'text-anchor': 'middle', class: 'centre-detail'});
-    const progress = node('text', {x: 240, y: 294, 'text-anchor': 'middle', class: 'centre-progress'});
-    centre.append(kicker, score, detail, progress); svg.append(centre); figure.append(svg);
+    svg.append(centre);
+    // HTML keeps essential text readable when the SVG becomes smaller on phones.
+    const readout = html('div', 'dial-readout'); readout.setAttribute('aria-hidden', 'true');
+    const kicker = html('span', 'centre-kicker');
+    const score = html('strong', 'centre-score');
+    const detail = html('span', 'centre-detail');
+    readout.append(kicker, score, detail); figure.append(svg, readout);
+    const progress = html('p', 'centre-progress');
     const scale = html('div', 'ring-scale');
     scale.append(html('span', '', 'Developing'), html('span', 'scale-gradient'), html('span', '', 'Stronger'));
     scale.setAttribute('aria-hidden', 'true');
     const note = html('p', 'ring-note');
     const status = html('div', 'ring-status');
     status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); status.setAttribute('aria-atomic', 'true');
-    root.append(heading, figure, nav, scale, note, status);
+    root.append(heading, figure, progress, nav, scale, note, status);
     ui = root._ring = {signature, heading, sectors, ticks, kicker, score, detail, progress, note, status};
   }
   ui.trigger = setTriggerValue;
@@ -159,10 +162,14 @@ export default function ({ parentElement, data, setTriggerValue }) {
   });
   const completed = Math.round(ui.ticks.length * clamp(data.total ? data.answered / data.total : 0));
   ui.ticks.forEach((tick, i) => tick.setAttribute('stroke', i < completed ? '#F5542E' : '#f8fafb'));
-  ui.kicker.textContent = data.started ? (isFit ? data.centreLabel : 'INDICATIVE RANGE') : 'ONE STEP AT A TIME';
-  ui.score.textContent = data.started ? (isFit ? data.centreValue : `${data.low}–${data.high}`) : 'Start here';
+  ui.kicker.textContent = data.started ? (isFit ? 'RESEARCH FIT' : 'PLANNING RANGE') : 'YOUR NEXT STEP';
+  if (data.started && !isFit) {
+    ui.score.replaceChildren(document.createTextNode(`${data.low}–`), document.createElement('wbr'), document.createTextNode(String(data.high)));
+  } else {
+    ui.score.textContent = data.started ? data.centreValue : 'Start here';
+  }
   ui.score.classList.toggle('is-empty', !data.started);
-  ui.detail.textContent = data.started ? (isFit ? data.centreDetail : 'out of 100 · informal estimate') : (isFit ? 'Explore your research fit' : 'Explore the four areas');
+  ui.detail.textContent = data.started ? (isFit ? 'preferences described' : 'out of 100 · indicative') : 'Choose an area';
   ui.progress.textContent = `${data.answered} / ${data.total} ${isFit ? 'areas' : 'questions'} explored`;
   ui.note.textContent = 'Grey = unanswered. Deeper orange = stronger preparation. ' + (isFit ? 'A conversation starter.' : 'An informal estimate, not a JCU score.');
   const announcement = `${isFit ? 'Research fit' : 'Scholarship preparation'}: ${ui.score.textContent}. ${ui.progress.textContent}.`;

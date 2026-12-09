@@ -1,6 +1,6 @@
-#compass-ring{font-family:var(--st-font,Arial,sans-serif);color:#263c48;padding:8px 0 0;overflow:visible;}
-.ring-eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:750;text-align:center;color:#8b4b36;}
-.ring-figure{position:relative;width:var(--ring-size,100%);margin:2px 0 6px;margin-left:var(--ring-shift,0px);}
+#compass-ring{container-type:inline-size;container-name:ring-body;font-family:var(--font-ui,var(--st-font,Arial,sans-serif));font-size:var(--type-body,1rem);line-height:1.5;color:#263c48;padding:.5rem 0 0;overflow:visible;}
+.ring-eyebrow{font-size:var(--type-meta,.75rem);line-height:1.5;letter-spacing:.1em;font-weight:700;text-align:center;color:#8b4b36;}
+.ring-figure{position:relative;container-type:inline-size;container-name:score-dial;width:var(--ring-size,100%);margin:.5rem 0 .25rem;margin-left:var(--ring-shift,0px);}
 .score-dial{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 13px 16px #00000022);}
 .ring-sector{cursor:pointer;outline:none;transition:transform .35s cubic-bezier(.2,.75,.2,1);transform:translate(0,0);}
 .ring-sector.active,.ring-sector:hover,.ring-sector:focus-visible{transform:translate(var(--lift-x),var(--lift-y));}
@@ -8,25 +8,29 @@
 .ring-sector:focus-visible .sector-arc{stroke:#8c2a12;stroke-width:3;}
 .sector-colour{transition:stop-color .65s ease;}
 .sector-depth{transition:fill .65s ease;}
-.sector-number{font-weight:750;font-size:15px;pointer-events:none;transition:fill .5s;}
-.centre-score{font-size:43px;font-weight:750;letter-spacing:-1.8px;fill:#c74120;}
-.centre-score.is-empty{font-size:32px;letter-spacing:-1.2px;fill:#384b57;}
-.centre-kicker{font-size:8px;font-weight:650;letter-spacing:1.25px;fill:#7b898e;}
-.centre-detail{font-size:10px;fill:#6a7d85;}
-.centre-progress{font-size:10px;fill:#a64b30;font-weight:650;}
+.sector-number{font-weight:700;font-size:1.25rem;pointer-events:none;transition:fill .5s;}
+.dial-readout{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40%;display:flex;flex-direction:column;align-items:center;gap:.35rem;text-align:center;pointer-events:none;}
+.centre-score{font-size:clamp(1.75rem,10cqi,3rem);font-weight:700;line-height:1.1;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:#c74120;text-wrap:balance;}
+.centre-score.is-empty{font-size:clamp(1.375rem,6cqi,2rem);letter-spacing:-.025em;color:#384b57;}
+.centre-kicker{font-size:var(--type-meta,.75rem);font-weight:650;line-height:1.4;letter-spacing:.06em;color:#526975;}
+.centre-detail{font-size:var(--type-small,.875rem);line-height:1.4;color:#526975;}
+.centre-progress{font-size:var(--type-small,.875rem);line-height:1.5;text-align:center;color:#8e3f28;font-weight:600;margin:0 auto 1rem;}
 .completion-tick{transition:stroke .6s ease;}
-.ring-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px 8px;margin:0 auto;max-width:360px;}
-.area-button{display:flex;align-items:center;gap:7px;text-align:left;padding:8px 5px;border:1px solid transparent;border-radius:8px;background:transparent;color:#354d59;cursor:pointer;font:inherit;min-height:40px;transition:background .2s,border-color .2s;}
-.area-button.selected{background:#fff0e8;border-color:#f9d4c3;}
+.ring-nav{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem .5rem;margin:0 auto;max-width:360px;}
+.area-button{display:flex;align-items:center;gap:.5rem;text-align:left;padding:.5rem .35rem;border:1px solid transparent;border-radius:8px;background:transparent;color:#354d59;cursor:pointer;font:inherit;min-height:2.75rem;transition:background .2s,border-color .2s;}
+.area-button.selected{background:#fff0e8;border-color:#f3c1aa;}
 .area-button:hover,.area-button:focus-visible{background:#ffe9dc;outline:2px solid #F5542E66;outline-offset:1px;}
-.area-dot{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;font-size:9px;font-weight:750;transition:background .6s,color .5s;}
-.area-label{font-size:10px;font-weight:650;line-height:1.35;min-width:0;}
-.area-label small{display:block;font-size:9px;font-weight:400;color:#7b878d;margin-top:2px;}
+.area-dot{display:grid;place-items:center;flex:0 0 1.65rem;width:1.65rem;height:1.65rem;border-radius:50%;font-size:var(--type-meta,.75rem);font-weight:700;transition:background .6s,color .5s;}
+.area-label{font-size:var(--type-small,.875rem);font-weight:600;line-height:1.4;min-width:0;overflow-wrap:anywhere;}
+.area-label small{display:block;font-size:var(--type-meta,.75rem);line-height:1.5;font-weight:400;color:#586b75;margin-top:.2rem;}
 [data-mode="fit"] .area-label small{display:none;}
-[data-mode="fit"] .area-button{min-height:33px;padding:5px;}
-.ring-scale{display:flex;align-items:center;justify-content:center;gap:8px;font-size:8px;color:#8b7970;margin:15px auto 0;}
-.scale-gradient{display:block;width:83px;height:4px;border-radius:5px;background:linear-gradient(90deg,#ffe2d4,#f5542e 75%,#cc3b1a);}
-.ring-note{font-size:9px;line-height:1.65;color:#7b8385;text-align:center;max-width:300px;margin:8px auto 2px;}
+.ring-scale{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.5rem;font-size:var(--type-meta,.75rem);line-height:1.5;color:#735f54;margin:1.25rem auto 0;}
+.scale-gradient{display:block;width:5rem;height:4px;border-radius:5px;background:linear-gradient(90deg,#ffe2d4,#f5542e 75%,#cc3b1a);}
+.ring-note{font-size:var(--type-small,.875rem);line-height:1.55;color:#596d77;text-align:center;max-width:36ch;margin:.75rem auto .25rem;text-wrap:pretty;}
 .ring-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;}
-@media(max-width:360px){.area-label{font-size:9px;}.ring-nav{gap:2px 4px;}}
+/* Secondary context also appears in the legend and completion line. Keep the
+   centre clear when the dial is narrow or the browser's text is enlarged. */
+@container score-dial (max-width:22rem){.centre-kicker{display:none;}}
+@container score-dial (max-width:16rem){.centre-score{font-size:1.5rem;}.centre-score.is-empty{font-size:1.25rem;}.centre-detail{display:none;}}
+@container ring-body (max-width:16rem){.ring-nav{grid-template-columns:minmax(0,1fr);}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}

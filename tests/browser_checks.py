@@ -41,6 +41,29 @@ def main():
     def no_overflow(page):
         assert not page.evaluate('document.documentElement.scrollWidth > innerWidth')
         assert not page.locator('[data-testid="stAppViewContainer"]').evaluate('e=>e.scrollWidth > e.clientWidth')
+    def readable_cards(page):
+        cards=page.locator('.path-card[data-state="closed"] .card-front')
+        for i in range(cards.count()):
+            card=cards.nth(i)
+            assert card.evaluate('e=>e.scrollHeight<=e.clientHeight+2'),'Clipped card text'
+            assert card.locator('.card-description').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=16
+            assert card.locator('.card-bottom small').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=14
+    def type_sizes(page):
+        selectors={'heading':'.hero h1','body':'.hero p','label':'[data-testid="stSelectbox"] [data-testid="stWidgetLabel"] p','field':'[data-testid="stSelectbox"] input','helper':'[data-testid="stCaptionContainer"] p','ring_label':'.area-title','ring_note':'.ring-note','ring_progress':'.centre-progress'}
+        sizes={name:round(page.locator(selector).first.evaluate('e=>parseFloat(getComputedStyle(e).fontSize)'),2) for name,selector in selectors.items()}
+        assert sizes['body']>=16 and sizes['label']>=16 and sizes['field']>=16,sizes
+        assert all(sizes[name]>=14 for name in ('helper','ring_label','ring_note','ring_progress')),sizes
+        assert sizes['heading']>=sizes['body']*2,sizes
+        return sizes
+    def readout_fits(page):
+        dial=page.locator('.score-dial').bounding_box()
+        readout=page.locator('.dial-readout').bounding_box()
+        assert readout['height']<=dial['width']*214/480+3,{'dial':dial,'readout':readout}
+    def choose_option(page,name,option):
+        field=page.get_by_role('combobox',name=name,exact=True)
+        field.scroll_into_view_if_needed()
+        field.locator('..').get_by_role('button',name='Open',exact=True).click()
+        page.get_by_role('option',name=option,exact=True).click()
     with tempfile.TemporaryFile(mode='w+t') as log:
         server=subprocess.Popen([sys.executable,'-m','streamlit','run','streamlit_app.py','--server.headless','true','--server.port',str(args.port),'--server.address','127.0.0.1'],cwd=project,stdout=log,stderr=subprocess.STDOUT)
         try:
@@ -62,6 +85,7 @@ def main():
                 assert page.locator('.path-card').count()==2
                 assert page.locator('.st-key-fit_workspace').count()==0
                 closed_width=page.locator('[data-stage="fit"]').bounding_box()['width']
+                readable_cards(page)
                 capture(page,'desktop_landing_final')
                 page.get_by_role('button',name='Open PhD with me',exact=True).click()
                 page.locator('.st-key-fit_workspace').wait_for(timeout=20000)
@@ -74,8 +98,9 @@ def main():
                 assert page.locator('.ring-sector[data-answered="false"]').count()==8
                 capture(page,'desktop_fit_grey')
                 no_overflow(page)
-                page.get_by_role('combobox',name='Your qualification and research background').click()
-                page.get_by_role('option',name="Research master's",exact=True).click()
+                desktop_type=type_sizes(page)
+                readout_fits(page)
+                choose_option(page,'Your qualification and research background',"Research master's")
                 expect(page.locator('.centre-score')).to_have_text('1 / 8',timeout=15000)
                 expect(page.locator('g[data-area="degree"]')).to_have_attribute('data-colour','rgb(204,59,26)')
                 # This segment lies over the dark canvas, outside the white panel.
@@ -85,8 +110,7 @@ def main():
                 expect(page.get_by_role('combobox',name='Your qualification and research background')).to_be_visible()
                 page.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                 page.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
-                page.get_by_role('combobox',name='Which recent academic performance band fits your record?').click()
-                page.get_by_role('option',name='75–84% — assessed or suitable percentage scale',exact=True).click()
+                choose_option(page,'Which recent academic performance band fits your record?','75–84% — assessed or suitable percentage scale')
                 expect(page.locator('.centre-score')).not_to_have_text('Start here',timeout=15000)
                 score=page.locator('.centre-score').text_content()
                 page.wait_for_timeout(800)
@@ -114,6 +138,7 @@ def main():
                 mobile.on('pageerror',lambda e:errors.append(str(e)))
                 mobile.goto(url)
                 mobile.locator('.path-deck').wait_for(timeout=25000)
+                readable_cards(mobile)
                 capture(mobile,'mobile_landing_final')
                 mobile.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                 mobile.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
@@ -122,9 +147,11 @@ def main():
                 no_overflow(mobile)
                 mobile_dial=mobile.locator('.score-dial').bounding_box()
                 assert mobile_dial['x']>=0 and mobile_dial['x']+mobile_dial['width']<=390
+                readout_fits(mobile)
                 mobile.get_by_role('button',name='Open PhD with me',exact=True).click()
                 mobile.locator('.st-key-fit_workspace').wait_for(timeout=20000)
                 no_overflow(mobile)
+                mobile_type=type_sizes(mobile)
                 capture(mobile,'mobile_fit_final')
                 tablet=browser.new_page(viewport={'width':900,'height':1100})
                 tablet.goto(url)
@@ -138,16 +165,38 @@ def main():
                     viewport=browser.new_page(viewport={'width':width,'height':1000})
                     viewport.on('pageerror',lambda e:errors.append(str(e)))
                     viewport.goto(url)
+                    viewport.locator('.path-deck').wait_for(timeout=25000)
+                    readable_cards(viewport)
                     viewport.get_by_role('button',name='Open PhD with me',exact=True).click()
                     viewport.locator('.score-dial').wait_for(timeout=20000)
                     viewport.wait_for_timeout(800)
                     no_overflow(viewport)
+                    readout_fits(viewport)
                     viewport.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                     viewport.locator('.st-key-scholarship_workspace .score-dial').wait_for(timeout=20000)
                     viewport.wait_for_timeout(800)
                     no_overflow(viewport)
+                    readout_fits(viewport)
                     responsive.append(width)
                     viewport.close()
+                enlarged=[]
+                for width in (1440,320):
+                    large=browser.new_page(viewport={'width':width,'height':1050})
+                    large.goto(url)
+                    large.locator('.path-deck').wait_for(timeout=25000)
+                    large.add_style_tag(content='html{font-size:200%!important}')
+                    large.wait_for_timeout(800)
+                    readable_cards(large)
+                    no_overflow(large)
+                    for name,workspace in (('Open PhD with me','fit'),('Open scholarship preparation','scholarship')):
+                        large.get_by_role('button',name=name,exact=True).click()
+                        large.locator('.st-key-'+workspace+'_workspace .score-dial').wait_for(timeout=20000)
+                        large.wait_for_timeout(800)
+                        no_overflow(large)
+                        readout_fits(large)
+                    capture(large,f'text_200_percent_{width}')
+                    enlarged.append(width)
+                    large.close()
                 assert mobile.locator('[data-testid="stException"]').count()==0
                 assert page.locator('[data-testid="stException"]').count()==0
                 reduced=browser.new_page(viewport={'width':1000,'height':800},reduced_motion='reduce')
@@ -157,7 +206,7 @@ def main():
                 assert duration=='0s'
                 assert not errors,errors
                 browser.close()
-                print(json.dumps({'desktop_card_width_before':round(closed_width),'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
+                print(json.dumps({'desktop_card_width_before':round(closed_width),'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'desktop_type_px':desktop_type,'mobile_type_px':mobile_type,'text_200_percent_widths':enlarged,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
         finally:
             server.terminate()
             try:
