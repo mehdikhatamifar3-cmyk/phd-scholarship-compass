@@ -48,8 +48,7 @@ export default function ({parentElement, data, setTriggerValue}) {
             <h2>Build your scholarship picture.</h2><p>Make the detailed selections, explore your indicative range and choose a useful next step.</p>
           </div>
         </article>
-      </div>
-      <p class="deck-hint"><span class="hint-dot"></span>Pick a card. Turn a possibility into a plan.</p>`;
+      </div>`;
 
     const state = {active:null, serverActive:undefined, emit:setTriggerValue};
     const deck = root.querySelector('.path-deck');
@@ -67,7 +66,6 @@ export default function ({parentElement, data, setTriggerValue}) {
         back.setAttribute('aria-hidden',String(!active));
         back.inert=!active;
       }
-      root.querySelector('.deck-hint').hidden=Boolean(next);
       if (notify) state.emit('open',next || 'home');
     };
     for (const card of root.querySelectorAll('.path-card')) {

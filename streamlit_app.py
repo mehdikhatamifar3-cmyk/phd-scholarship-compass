@@ -106,7 +106,8 @@ ring=st.components.v2.component('khatamifar_candidate_ring',html='<div id="compa
 
 deck=st.components.v2.component('khatamifar_journey_deck',html='<div id="journey-deck-root"></div>',css=(ASSETS/'deck.css').read_text(),js=(ASSETS/'deck.js').read_text())
 
-st.markdown('''<div class="site-nav"><span class="wordmark">MEHDI<span class="wordmark-dot"></span>JCU</span><span class="nav-note">CFD · CODING · ARTIFICIAL INTELLIGENCE</span><a href="https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2" target="_blank" rel="noopener noreferrer">Research profile ↗</a></div><header class="hero"><div class="eyebrow">PHD OPPORTUNITIES · DR MEHDI KHATAMIFAR</div><h1>Your next<br><span>research chapter.</span></h1><p>Meet me. Find your fit. Build your application.<br>Choose where you want to begin.</p></header>''',unsafe_allow_html=True)
+navigation_class='site-nav landing-nav' if st.session_state.selected_stage is None else 'site-nav'
+st.markdown(f'<nav class="{navigation_class}" aria-label="Main navigation"><span class="wordmark">MEHDI<span class="wordmark-dot"></span>JCU</span><a href="{PROFILE}" target="_blank" rel="noopener noreferrer">Research profile ↗</a></nav><h1 class="visually-hidden">PhD opportunities with {escape(NAME)}</h1>',unsafe_allow_html=True)
 
 fit=st.session_state.candidate['fit']
 checks=fit_checks(fit)
@@ -257,15 +258,16 @@ if selected_stage:
                 st.markdown('[JCU scholarship rubric ↗](https://www.jcu.edu.au/applying-to-jcu/domestic/hdr-applications/Scholarship-Scoring-Rubric_Final.pdf) · [Scholarship procedure ↗](https://www.jcu.edu.au/policy/academic-governance/research-education/scholarship-scoring-procedure) · [International scholarships ↗](https://www.jcu.edu.au/graduate-research-school/hdr-candidates/postgraduate-research-scholarships/hdr-scholarships-for-international-candidates)')
                 st.caption(f'Sources reviewed {REVIEW_DATE}. Check the JCU website for current requirements and dates.')
 
-with st.container(key='progress_tools'):
-    with st.expander('Save or reopen your progress'):
-        st.caption('Your answers stay in this session. Download a profile to keep them; no documents or emails are submitted.')
-        save_col,reset_col=st.columns(2)
-        save_col.download_button('Save my progress',save_candidate(st.session_state.candidate),'khatamifar_phd_profile.json','application/json',width='stretch')
-        reset_col.button('Start fresh',on_click=reset,width='stretch',help='Save your current progress first if you want to keep it.')
-        st.file_uploader('Reopen a saved profile',type=['json'],key='saved_profile')
-        st.button('Restore progress',on_click=restore)
-        if 'restore_message' in st.session_state:
-            st.info(st.session_state.restore_message)
+if selected_stage:
+    with st.container(key='progress_tools'):
+        with st.expander('Save or reopen your progress'):
+            st.caption('Your answers stay in this session. Download a profile to keep them; no documents or emails are submitted.')
+            save_col,reset_col=st.columns(2)
+            save_col.download_button('Save my progress',save_candidate(st.session_state.candidate),'khatamifar_phd_profile.json','application/json',width='stretch')
+            reset_col.button('Start fresh',on_click=reset,width='stretch',help='Save your current progress first if you want to keep it.')
+            st.file_uploader('Reopen a saved profile',type=['json'],key='saved_profile')
+            st.button('Restore progress',on_click=restore)
+            if 'restore_message' in st.session_state:
+                st.info(st.session_state.restore_message)
 
-st.markdown('<div class="footer"><span class="colour-dot orange"></span><span class="colour-dot yellow"></span><span class="colour-dot green"></span><span class="colour-dot cyan"></span><span class="colour-dot blue"></span><span>For an initial conversation. Supervision, admission and funding are confirmed through review.</span></div>',unsafe_allow_html=True)
+    st.markdown('<div class="footer"><span class="colour-dot orange"></span><span class="colour-dot yellow"></span><span class="colour-dot green"></span><span class="colour-dot cyan"></span><span class="colour-dot blue"></span><span>For an initial conversation. Supervision, admission and funding are confirmed through review.</span></div>',unsafe_allow_html=True)

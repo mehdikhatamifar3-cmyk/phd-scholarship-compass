@@ -50,11 +50,11 @@ def main():
             assert card.locator('.card-description').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=16
             assert card.locator('.card-bottom small').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=14
     def type_sizes(page):
-        selectors={'heading':'.hero h1','body':'.hero p','label':'[data-testid="stSelectbox"] [data-testid="stWidgetLabel"] p','field':'[data-testid="stSelectbox"] input','helper':'[data-testid="stCaptionContainer"] p','ring_label':'.area-title','ring_note':'.ring-note','ring_progress':'.centre-progress'}
+        selectors={'heading':'.path-card[data-state="active"] .card-back h2','body':'.path-card[data-state="active"] .card-back p','label':'[data-testid="stSelectbox"] [data-testid="stWidgetLabel"] p','field':'[data-testid="stSelectbox"] input','helper':'[data-testid="stCaptionContainer"] p','ring_label':'.area-title','ring_note':'.ring-note','ring_progress':'.centre-progress'}
         sizes={name:round(page.locator(selector).first.evaluate('e=>parseFloat(getComputedStyle(e).fontSize)'),2) for name,selector in selectors.items()}
         assert sizes['body']>=16 and sizes['label']>=16 and sizes['field']>=16,sizes
         assert all(sizes[name]>=14 for name in ('helper','ring_label','ring_note','ring_progress')),sizes
-        assert sizes['heading']>=sizes['body']*2,sizes
+        assert sizes['heading']>=sizes['body']*1.5,sizes
         return sizes
     def readout_fits(page):
         dial=page.locator('.score-dial').bounding_box()
@@ -115,6 +115,13 @@ def main():
                 assert page.locator('.path-card').count()==3
                 assert page.locator('.st-key-fit_workspace').count()==0
                 closed_width=page.locator('[data-stage="fit"]').bounding_box()['width']
+                assert closed_width>=380,closed_width
+                assert page.locator('.hero,.nav-note,.deck-hint,.st-key-progress_tools,.footer').count()==0
+                landing_cards=page.locator('.path-card')
+                for i in range(landing_cards.count()):
+                    box=landing_cards.nth(i).bounding_box()
+                    assert box['y']<180 and box['y']+box['height']<1050,box
+                landing_height=page.locator('[data-stage="fit"]').bounding_box()['height']
                 readable_cards(page)
                 page.locator('.card-portrait').evaluate('e=>e.decode()')
                 assert page.locator('.card-portrait').evaluate('e=>e.naturalWidth>0')
@@ -268,7 +275,7 @@ def main():
                 assert duration=='0s'
                 assert not errors,errors
                 browser.close()
-                print(json.dumps({'landing_cards':3,'profile_links_and_embedded_portrait':True,'static_serving_disabled':True,'different_host_theme':True,'deployment_base_path':args.base_path,'button_palette':'orange and blue','fit_summary_chips':False,'cfd_icon':True,'about_has_no_score':True,'desktop_card_width_before':round(closed_width),'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'desktop_type_px':desktop_type,'mobile_type_px':mobile_type,'text_200_percent_widths':enlarged,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
+                print(json.dumps({'landing_cards':3,'minimal_landing':True,'desktop_card_width':round(closed_width),'desktop_card_height':round(landing_height),'profile_links_and_embedded_portrait':True,'static_serving_disabled':True,'different_host_theme':True,'deployment_base_path':args.base_path,'button_palette':'orange and blue','fit_summary_chips':False,'cfd_icon':True,'about_has_no_score':True,'active_width':round(open_width),'parked_width':round(parked_width),'fit_dial':fit_geometry,'scholarship_dial':scholarship_geometry,'desktop_type_px':desktop_type,'mobile_type_px':mobile_type,'text_200_percent_widths':enlarged,'live_scholarship_range':score,'answer_retention':True,'keyboard':True,'mobile_overflow':False,'tablet_overflow':False,'extra_viewport_widths':responsive,'reduced_motion':True,'browser_errors':errors}))
         finally:
             server.terminate()
             try:

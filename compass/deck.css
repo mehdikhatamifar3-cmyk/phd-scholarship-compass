@@ -1,5 +1,12 @@
 #journey-deck-root{container-type:inline-size;container-name:journey;--orange:#F5542E;--yellow:#F2C327;--green:#008B6E;--cyan:#00AEDE;--blue:#0067AD;font-family:var(--font-ui,var(--st-font,Arial,sans-serif));font-size:var(--type-body,1rem);line-height:1.6;padding:20px 9px 26px;color:#20262a;perspective:1800px;}
 .path-deck{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1160px;margin:0 auto;transition:grid-template-columns .7s cubic-bezier(.22,.75,.2,1),max-width .7s;perspective:1800px;align-items:stretch;}
+.path-deck[data-active="home"]{max-width:1320px;gap:28px;}
+.path-card[data-state="closed"] .card-front{min-height:clamp(35rem,calc(100svh - 12rem),39rem);padding:2rem;}
+.path-card[data-state="closed"] .card-portrait{width:7rem;height:auto;aspect-ratio:1;max-width:100%;margin-top:1.5rem;}
+.path-card[data-state="closed"] .card-symbol{width:6rem;height:5.5rem;max-width:100%;margin-top:1.5rem;}
+.path-card[data-state="closed"] .ticket-seam:before{left:calc(-2rem - 8px);}
+.path-card[data-state="closed"] .ticket-seam:after{right:calc(-2rem - 8px);}
+.card-bottom>span:first-child{min-width:0;overflow-wrap:anywhere;}
 .path-card{position:relative;min-width:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.22,.75,.2,1),min-height .65s;}
 .card-front,.card-back{box-sizing:border-box;border-radius:17px;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .7s cubic-bezier(.22,.75,.2,1),opacity .25s;transform-origin:center;}
 /* Let the real copy determine height, including enlarged browser text. */
@@ -53,15 +60,12 @@
 .path-card[data-state="parked"] .card-title{display:none;}
 .path-card[data-state="parked"] .parked-title{display:block;font-size:var(--type-body,1rem);line-height:1.3;text-align:center;overflow-wrap:anywhere;margin:0;}
 .path-card[data-state="parked"] .card-top,.path-card[data-state="parked"] .card-symbol,.path-card[data-state="parked"] .card-portrait,.path-card[data-state="parked"] .card-description,.path-card[data-state="parked"] .card-tags,.path-card[data-state="parked"] .ticket-seam,.path-card[data-state="parked"] .card-bottom{display:none;}
-.deck-hint{text-align:center;font-size:var(--type-small,.875rem);line-height:1.55;color:#aab8c0;margin:1.75rem auto 0;max-width:50ch;text-wrap:balance;}
-.deck-hint[hidden]{display:none;}
-.hint-dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--yellow);margin-right:.5rem;}
 @media(max-width:1000px){.path-deck[data-active="home"]{grid-template-columns:1fr;max-width:32rem;}}
 @media(max-width:720px){
  #journey-deck-root{padding:12px 0 23px;}
  .path-deck{grid-template-columns:1fr;gap:20px;max-width:32rem;}
- .card-front{min-height:32rem;padding:1.5rem;}
- .ticket-seam:before{left:calc(-1.5rem - 8px)}.ticket-seam:after{right:calc(-1.5rem - 8px)}
+ .card-front,.path-card[data-state="closed"] .card-front{min-height:34rem;padding:1.5rem;}
+ .ticket-seam:before,.path-card[data-state="closed"] .ticket-seam:before{left:calc(-1.5rem - 8px)}.ticket-seam:after,.path-card[data-state="closed"] .ticket-seam:after{right:calc(-1.5rem - 8px)}
  .card-symbol{margin-top:1rem;}
  .card-title{font-size:clamp(2rem,1.5rem + 2vw,2.75rem);}
  .path-deck[data-active="about"],.path-deck[data-active="fit"],.path-deck[data-active="scholarship"]{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;max-width:none;gap:12px;}
@@ -71,7 +75,7 @@
  .path-card[data-state="active"] .card-back{min-height:0;padding:1.25rem 20px 2rem;}
  .back-step{letter-spacing:.06em;}
 }
-@media(max-width:400px){.path-card[data-state="active"] .card-back{padding:1.25rem 15px 2rem;}.card-front{padding:1.25rem;}.ticket-seam:before{left:calc(-1.25rem - 8px)}.ticket-seam:after{right:calc(-1.25rem - 8px)}}
+@media(max-width:400px){.path-card[data-state="active"] .card-back{padding:1.25rem 15px 2rem;}.card-front,.path-card[data-state="closed"] .card-front{padding:1.25rem;}.ticket-seam:before,.path-card[data-state="closed"] .ticket-seam:before{left:calc(-1.25rem - 8px)}.ticket-seam:after,.path-card[data-state="closed"] .ticket-seam:after{right:calc(-1.25rem - 8px)}}
 @container journey (max-width:22rem){
  .path-deck:not([data-active="home"]){grid-template-columns:1fr;grid-template-rows:auto auto auto;}
  .path-deck .path-card[data-state="parked"],.path-deck[data-active="scholarship"] .path-card[data-state="parked"]{grid-column:1;grid-row:auto;}

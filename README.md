@@ -4,13 +4,15 @@ A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatami
 
 ## Install this update
 
-This update ZIP contains **only changed and new files**. Extract its contents over your existing app/repository root, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones, including `compass/portrait_data.py`. Keep the existing `requirements.txt` and other files. The photo no longer requires a static-file route or a separate image upload. Deploy or rerun the updated app, then refresh the page.
+This cumulative update ZIP contains **only files changed or added since version 3.3**, including the version-3.4 photo and button fixes. It can be installed over version 3.3 or 3.4. Extract its contents over your existing app/repository root, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones, including `compass/portrait_data.py`. Keep the existing `requirements.txt` and other files. The photo no longer requires a static-file route or a separate image upload. Deploy or rerun the updated app, then refresh the page.
 
 Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
 ## Three cards
 
 Choose **Meet Dr Khatamifar**, **PhD with me** or **Scholarship preparation**. The selected card flips and expands; the other two park in a compact side column. On phones they become two navigation buttons above the open card, stacking on very narrow screens or with enlarged text. Click a parked card to switch, or **All paths** to return. Answers are retained between all three choices.
+
+The landing page contains a slim navigation bar and three larger cards. The large hero heading, introduction, repeated research tagline and bottom card hint have been removed. Desktop cards use a wider landing canvas and larger portraits/icons; phones retain a full-width stacked layout. A screen-reader heading supplies the page title without adding visible copy. Save/reopen controls and the footer appear after a card is opened.
 
 ### Meet Dr Khatamifar
 
@@ -63,10 +65,10 @@ Version 3.2 uses one shared type scale across native forms, cards and rings, inf
 
 | Role | Default size at a 16 px browser base |
 |---|---|
-| Page title | Fluid 36–60 px |
+| Landing card titles | Fluid 32–44 px |
 | Expanded card heading | Fluid 28–36 px |
 | Form section heading | Fluid 22–26 px |
-| Introduction | 18 px; 16 px on small phones |
+| Expanded card introduction | 16 px |
 | Body, question labels, controls and action buttons | 16 px |
 | Supporting text and ring area labels | 14 px |
 | Short metadata and decorative overlines | 12 px |
@@ -84,7 +86,7 @@ python -m streamlit run streamlit_app.py
 
 ## Save and reopen
 
-The bottom expander exports and restores a JSON profile. Data remains in the app session unless downloaded; there is no database or external AI call. The hosting provider handles normal connection/session data. Current exports use schema 3. Original detailed profiles can restore their scholarship choices. Version-2 profiles keep the enquiry and project details; their four broad self-ratings are cleared because they cannot establish the detailed answers.
+After opening any card, the bottom expander exports and restores a JSON profile. Data remains in the app session unless downloaded; there is no database or external AI call. The hosting provider handles normal connection/session data. Current exports use schema 3. Original detailed profiles can restore their scholarship choices. Version-2 profiles keep the enquiry and project details; their four broad self-ratings are cleared because they cannot establish the detailed answers.
 
 ## Customise
 
