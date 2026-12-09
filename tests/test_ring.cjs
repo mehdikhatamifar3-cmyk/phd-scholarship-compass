@@ -24,7 +24,7 @@ test('four sectors distinguish red, amber, green and unexplored grey', async () 
   const {doc}=await mount();
   const arcs=[...doc.querySelectorAll('.sector-arc')];
   assert.equal(arcs.length,4);
-  assert.deepEqual(arcs.map(x=>x.getAttribute('stroke')),['rgb(224,83,78)','rgb(228,169,53)','rgb(24,154,111)','#d9e1e8']);
+  assert.deepEqual(arcs.map(x=>x.getAttribute('stroke')),['rgb(245,84,46)','rgb(242,195,39)','rgb(0,139,110)','#d9e1e8']);
   assert.equal(doc.querySelector('.centre-score').textContent,'40–72');
 });
 
@@ -50,4 +50,17 @@ test('rerender replaces old nodes and an empty profile displays no numeric score
   assert.equal(doc.querySelectorAll('svg').length,1);
   assert.equal(doc.querySelectorAll('.area-button').length,4);
   assert.equal(doc.querySelector('.centre-score').textContent,'Start here');
+});
+
+test('research-fit mode counts preferences without presenting an official score', async () => {
+  const {doc,render,props}=await mount();
+  props.data.mode='fit'; props.data.total=8; props.data.answered=8;
+  props.data.centreLabel='PREFERENCES DESCRIBED'; props.data.centreValue='8 / 8';
+  props.data.centreDetail='a starting point for discussion';
+  props.data.areas=Array.from({length:8},(_,i)=>({id:'fit'+i,title:'Preference '+i,short:'Preference '+i,maximum:12.5,answered:1,total:1,strength:1,label:'Described'}));
+  render(props);
+  assert.equal(doc.querySelectorAll('.ring-sector').length,8);
+  assert.equal(doc.querySelector('.centre-score').textContent,'8 / 8');
+  assert.ok(!doc.querySelector('svg').textContent.includes('out of 100'));
+  assert.ok(!doc.querySelector('.ring-sector').getAttribute('aria-label').includes('weight'));
 });

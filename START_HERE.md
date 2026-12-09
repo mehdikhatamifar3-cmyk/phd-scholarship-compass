@@ -1,13 +1,15 @@
-# Start here
+# Update the existing app
 
-1. Unzip this package.
-2. Upload the **contents** of `phd-scholarship-compass` to a new GitHub repository, preserving the subfolders.
-3. Open <https://share.streamlit.io/> and create an app from the repository.
-4. Choose entry point `streamlit_app.py`, branch `main`, and Python **3.12**.
-5. Deploy. No API keys or secrets are needed.
+1. Extract this ZIP.
+2. Copy its contents into your existing GitHub project, preserving the paths.
+3. Replace matching files and add the new files. Keep your existing `requirements.txt` and other files.
+4. Commit the update. Streamlit will rebuild the existing app.
 
-The ring is clickable. Candidates select their preparation level, see an exploratory score range and receive suggestions. They can save their progress and download a personal plan.
+Entry point: **`streamlit_app.py`**. Python: **3.12**. No new dependencies or secrets.
 
-The app is independent of JCU. It provides planning suggestions, not an official score, evidence, a rank or a funding prediction. The JCU category weights are published; the app's internal estimates are explicitly labelled assumptions.
+The app now has two main tabs:
 
-For local setup, customisation and troubleshooting, open `README.md`.
+- **PhD with me:** a short fit check for research with Dr Mehdi Khatamifar, followed by an editable email enquiry for a discussion and online interview.
+- **Scholarship preparation:** the second stage, with a shorter self-assessment and improvement suggestions.
+
+Your orange, yellow, green, cyan and blue palette is used throughout. Detailed explanations and progress controls are tucked into expanders.

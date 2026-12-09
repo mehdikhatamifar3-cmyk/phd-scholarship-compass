@@ -1,281 +1,211 @@
-"""Run with: python -m streamlit run streamlit_app.py"""
-
+"""A simple two-stage PhD enquiry and scholarship planner."""
 from pathlib import Path
-from html import escape
-
 import streamlit as st
 
-from compass.content import (
-    AREAS, AREA_BY_ID, QUESTIONS, CHECKED_ON, DISCLAIMER, SOURCES,
-    EXAMPLES, MODEL_VERSION,
+from compass.candidate import (
+    NAME, EMAIL, PROFILE, REVIEW_DATE, TOPICS, SOLVERS, CHOICES, STEPS,
+    CHECK_STEPS, SCHOLARSHIP, new_candidate, fit_checks, scholarship_result,
+    email_draft, email_url, save_candidate, load_candidate,
 )
-from compass.engine import assess, action_plan, preparation_label
-from compass.profiles import (
-    CONTEXT_DEFAULTS, ENUMS, blank_answers, example_profile, serialise, parse_profile,
-)
-from compass.reports import markdown_report, printable_report
 
-ROOT = Path(__file__).parent
-ASSETS = ROOT / "compass"
-st.set_page_config(page_title="PhD Scholarship Compass", page_icon="🧭", layout="wide", initial_sidebar_state="expanded")
-st.markdown(f"<style>{(ASSETS / 'style.css').read_text()}</style>", unsafe_allow_html=True)
+ASSETS = Path(__file__).parent / 'compass'
+st.set_page_config(page_title='PhD with Dr Mehdi Khatamifar',page_icon='🧑‍🔬',layout='wide',initial_sidebar_state='collapsed')
+st.markdown('<style>'+ (ASSETS/'style.css').read_text()+'</style>',unsafe_allow_html=True)
+st.session_state.setdefault('candidate',new_candidate())
+st.session_state.setdefault('fit_step',0)
+st.session_state.setdefault('scholar_area','academic')
 
-st.session_state.setdefault("answers", blank_answers())
-st.session_state.setdefault("context", dict(CONTEXT_DEFAULTS))
-st.session_state.setdefault("done", set())
-st.session_state.setdefault("active_area", "academic")
+def save_fit(name):
+    value=st.session_state['candidate_fit_'+name]
+    if name=='interests' and TOPICS[-1] in value and len(value)>1:
+        value=[TOPICS[-1]] if value[-1]==TOPICS[-1] else [v for v in value if v!=TOPICS[-1]]
+        st.session_state['candidate_fit_'+name]=value
+    st.session_state.candidate['fit'][name]=value
 
-def change_area(area):
-    st.session_state.active_area = area
+def choose_step(step):
+    st.session_state.fit_step=step
 
-def ring_change():
-    selected = st.session_state.get("compass_ring", {}).get("area")
-    if selected in AREA_BY_ID:
-        change_area(selected)
+def fit_ring_change():
+    selected=st.session_state.get('fit_ring',{}).get('area')
+    if selected in CHECK_STEPS:
+        choose_step(CHECK_STEPS[selected])
 
-def save_answer(qid):
-    st.session_state.answers[qid] = st.session_state[f"q_{qid}"]
+def scholar_ring_change():
+    selected=st.session_state.get('scholar_ring',{}).get('area')
+    if selected in SCHOLARSHIP:
+        st.session_state.scholar_area=selected
 
-def save_context(name):
-    st.session_state.context[name] = st.session_state[f"ctx_{name}"]
+def save_scholarship(area):
+    st.session_state.candidate['scholarship'][area]=st.session_state['candidate_scholar_'+area]
 
-def save_done(action_id):
-    if st.session_state[f"action_{action_id}"]:
-        st.session_state.done.add(action_id)
-    else:
-        st.session_state.done.discard(action_id)
+def save_project(name):
+    st.session_state.candidate['project'][name]=st.session_state['candidate_project_'+name]
 
-def replace_profile(answers, context, done):
+def fit_select(name,label,help=None):
+    key='candidate_fit_'+name
+    st.session_state.setdefault(key,st.session_state.candidate['fit'][name])
+    return st.selectbox(label,list(CHOICES[name]),format_func=CHOICES[name].get,key=key,on_change=save_fit,args=(name,),help=help)
+
+def fit_multi(name,label,options,help=None):
+    key='candidate_fit_'+name
+    st.session_state.setdefault(key,list(st.session_state.candidate['fit'][name]))
+    return st.multiselect(label,options,key=key,on_change=save_fit,args=(name,),help=help,placeholder='Choose what applies to you')
+
+def fit_number(name,label,maximum,integer=False):
+    key='candidate_fit_'+name
+    value=st.session_state.candidate['fit'][name]
+    st.session_state.setdefault(key,int(value) if value is not None and integer else float(value) if value is not None else None)
+    return st.number_input(label,min_value=0 if integer else 0.0,max_value=maximum if integer else float(maximum),value=None,step=1 if integer else 0.1,key=key,on_change=save_fit,args=(name,),placeholder='Enter a number')
+
+def apply_state(state):
     for key in list(st.session_state):
-        if key.startswith(("q_", "ctx_", "action_")) or key == "compass_ring":
+        if key.startswith('candidate_') or key in ('fit_ring','scholar_ring'):
             del st.session_state[key]
-    st.session_state.answers = dict(answers)
-    st.session_state.context = dict(context)
-    st.session_state.done = set(done)
-    st.session_state.active_area = "academic"
+    st.session_state.candidate=state
+    st.session_state.fit_step=0
+    st.session_state.scholar_area='academic'
 
-def restore_profile():
-    uploaded = st.session_state.get("profile_upload")
+def reset():
+    apply_state(new_candidate())
+
+def restore():
+    uploaded=st.session_state.get('saved_profile')
     if uploaded is None:
-        st.session_state.import_message = (False, "Select a saved Compass JSON profile first.")
+        st.session_state.restore_message='Choose a saved profile first.'
         return
     try:
-        replace_profile(*parse_profile(uploaded.getvalue()))
-        st.session_state.import_message = (True, "Your saved profile has been restored.")
+        apply_state(load_candidate(uploaded.getvalue()))
+        st.session_state.restore_message='Your progress has been restored.'
     except ValueError as exc:
-        st.session_state.import_message = (False, str(exc))
+        st.session_state.restore_message=str(exc)
 
-def select_context(name, label, help=None):
-    key = f"ctx_{name}"
-    if key not in st.session_state:
-        st.session_state[key] = st.session_state.context[name]
-    return st.selectbox(label, ENUMS[name], key=key, on_change=save_context, args=(name,), help=help)
+ring=st.components.v2.component('khatamifar_candidate_ring',html='<div id="compass-ring"></div>',css=(ASSETS/'ring.css').read_text(),js=(ASSETS/'ring.js').read_text())
 
-def text_context(name, label, placeholder="", area=False):
-    key = f"ctx_{name}"
-    if key not in st.session_state:
-        st.session_state[key] = st.session_state.context[name]
-    widget = st.text_area if area else st.text_input
-    return widget(label, key=key, max_chars=1000, placeholder=placeholder, on_change=save_context, args=(name,))
+st.markdown('''<div class="hero"><div class="hero-copy"><div class="eyebrow">JAMES COOK UNIVERSITY · PHD OPPORTUNITIES</div><h1>Research with<br>Dr Mehdi Khatamifar</h1><p>Bring CFD, coding and AI together to solve useful engineering problems.</p><div class="hero-chips"><span>Explore your fit</span><span>Plan your next step</span><span>Start a conversation</span></div></div><div class="orbit" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><div>Ideas<br>into impact.</div></div></div>''',unsafe_allow_html=True)
 
-ring = st.components.v2.component(
-    name="scholarship_compass_ring",
-    html='<div id="compass-ring"></div>',
-    css=(ASSETS / "ring.css").read_text(),
-    js=(ASSETS / "ring.js").read_text(),
-)
+fit_tab, scholarship_tab=st.tabs(['1 · PhD with me','2 · Scholarship preparation'])
+fit=st.session_state.candidate['fit']
+checks=fit_checks(fit)
+met=sum(c.met for c in checks)
 
-with st.sidebar:
-    st.markdown("### 🧭 Compass")
-    st.caption("A clearer path to a stronger application.")
-    select_context("applicant_type", "Applicant type")
-    select_context("discipline", "Research field")
-    with st.expander("Optional publication context"):
-        select_context("publication_status", "Your current paper status", "This does not award fixed points. It helps tailor suggestions.")
-    with st.expander("Save or reopen your progress"):
-        st.caption("No account needed. Download a JSON profile, then restore it here on a later visit.")
-        st.download_button("Save my progress", serialise(st.session_state.answers, st.session_state.context, st.session_state.done), "compass_profile.json", "application/json", width="stretch")
-        st.file_uploader("Saved Compass profile", type=["json"], key="profile_upload")
-        st.button("Restore profile", on_click=restore_profile, width="stretch")
-        if "import_message" in st.session_state:
-            good, msg = st.session_state.import_message
-            (st.success if good else st.error)(msg)
-    c1, c2 = st.columns(2)
-    c1.button("Try example", on_click=replace_profile, args=example_profile(), width="stretch", help="Loads a fictional engineering profile and replaces the current selections.")
-    c2.button("Start fresh", on_click=replace_profile, args=(blank_answers(), dict(CONTEXT_DEFAULTS), set()), width="stretch", help="Clears the current session's selections. Save your progress first if needed.")
-    st.divider()
-    st.caption("Independent and unofficial. JCU makes all admission, grade-equivalence and funding decisions.")
-    st.caption("Answers stay in this running app session unless you download them. No database, external AI service or document upload is used. The hosting provider processes normal connection/session data.")
-    st.markdown(f'<p class="source-note">Source review: {CHECKED_ON}<br>Planning model {MODEL_VERSION}</p>', unsafe_allow_html=True)
-
-answers = st.session_state.answers
-context = st.session_state.context
-result = assess(answers)
-actions = action_plan(answers, context)
-
-st.markdown('''<div class="hero"><div class="eyebrow">YOUR NEXT CHAPTER STARTS WITH A PLAN</div><h1>PhD Scholarship Compass</h1><p>Explore your preparation, spot the gaps and choose useful next steps for a JCU research scholarship application.</p><span class="badge">JCU-informed · independent planning tool</span></div>''', unsafe_allow_html=True)
-st.markdown(f'<div class="notice">{escape(DISCLAIMER)}</div>', unsafe_allow_html=True)
-
-profile_tab, plan_tab, workshop_tab, method_tab = st.tabs(["Explore your profile", "Your action plan", "Project workshop", "How estimates work"])
-
-with profile_tab:
-    left, right = st.columns([0.95, 1.35], gap="large")
+with fit_tab:
+    st.markdown('<div class="section-label">FIRST, LET’S EXPLORE YOUR FIT</div>',unsafe_allow_html=True)
+    st.write('I am looking for motivated researchers with hands-on CFD experience, some coding and familiarity with AI or machine learning.')
+    st.markdown('<div class="target-strip"><span><b>CFD</b> + a solver</span><span><b>Coding</b> + AI / ML</span><span><b>GPA &gt;85%</b></span><span><b>2–3</b> journal papers</span><span><b>English</b> proficiency</span></div>',unsafe_allow_html=True)
+    st.caption('These are my preferences for an initial PhD discussion. JCU confirms formal admission, qualification equivalence and scholarship decisions.')
+    left,right=st.columns([1.35,0.9],gap='large')
     with left:
+        st.radio('A quick check, one step at a time',list(range(3)),format_func=lambda i:f'{i+1}. {STEPS[i]}',key='fit_step',horizontal=True,label_visibility='collapsed')
+        step=st.session_state.fit_step
         with st.container(border=True):
-            ring(
-                key="compass_ring",
-                data={"active": st.session_state.active_area, "answered":result.answered, "total":result.total,
-                      "started":result.started, "low":result.low, "high":result.high,
-                      "areas":[{"id":a.id, "title":a.title, "short":a.short, "maximum":a.maximum,
-                                "answered":r.answered, "total":r.total, "strength":r.strength,
-                                "label":preparation_label(r.strength)} for a,r in zip(AREAS,result.areas)]},
-                on_area_change=ring_change,
-            )
-        st.caption("Click any coloured segment or area card to open its questions. Your answers update the ring immediately.")
-        if result.started:
-            st.caption("The range includes unanswered areas. As you explore, uncertainty reduces. It is not a confidence interval or an estimate of your scholarship chances.")
-        else:
-            st.info("Begin with the area you know best. Leave anything uncertain unanswered.", icon="💡")
+            st.markdown(f'<div class="section-label">STEP {step+1} / 3</div>',unsafe_allow_html=True)
+            st.subheader(STEPS[step])
+            if step==0:
+                st.caption('Choose a connection to my research and tell me about your research preparation.')
+                fit_multi('interests','What would you like to work on?',TOPICS)
+                fit_select('degree','Your qualification and research background',help='Research training matters. This self-check cannot determine qualification equivalence or admission eligibility.')
+                st.markdown(f'[Explore my research and publications ↗]({PROFILE})')
+            elif step==1:
+                fit_select('cfd','Your experience with CFD')
+                fit_multi('solvers','CFD software you have used',SOLVERS,help='Include a solver you have actually used. Examples include ANSYS Fluent/CFX and OpenFOAM.')
+                fit_select('coding','Coding')
+                fit_select('ai','AI / ML / neural networks')
+                st.caption('A small project you can explain is useful: what you modelled, how you checked it and what you learned.')
+            else:
+                fit_select('gpa_basis','How are your grades reported?')
+                if fit['gpa_basis']=='percentage':
+                    fit_number('gpa_value','Your percentage average / confirmed equivalent',100)
+                    st.caption('My preferred profile is above 85%. A result of exactly 85% is below this personal target; it does not mean you are ineligible for JCU.')
+                elif fit['gpa_basis']=='other':
+                    st.info('Include your transcript and grading scale in your enquiry. Ask GRS to confirm equivalence; do not divide your GPA by its maximum.')
+                fit_number('papers','Published peer-reviewed journal papers',999,integer=True)
+                st.caption('Two is the minimum target for this enquiry profile; three or more is preferred. Count published papers, not submissions or manuscripts under review.')
+                fit_select('english','English proficiency certificate',help='JCU must confirm the current test requirements, certificate validity or an applicable exemption.')
+            st.write('')
+            back,next_col=st.columns(2)
+            back.button('← Back',disabled=step==0,on_click=choose_step,args=(max(0,step-1),),width='stretch')
+            next_col.button('Next →',disabled=step==2,on_click=choose_step,args=(min(2,step+1),),type='primary',width='stretch')
     with right:
-        current = AREA_BY_ID[st.session_state.active_area]
-        current_index = next(i for i,a in enumerate(AREAS) if a.id == current.id)
-        current_result = result.areas[current_index]
-        with st.container(border=True):
-            st.markdown(f'<div class="section-kicker">AREA {current_index+1} OF 4 · {current.maximum}% OF THE PUBLISHED FRAMEWORK</div>', unsafe_allow_html=True)
-            st.subheader(current.title)
-            st.caption(current.intro)
-            st.progress(current_result.answered / current_result.total, text=f"{current_result.answered} of {current_result.total} questions explored")
-            for q in QUESTIONS:
-                if q.area != current.id:
-                    continue
-                key = f"q_{q.id}"
-                if key not in st.session_state:
-                    st.session_state[key] = answers[q.id]
-                labels = {o.code:o.label for o in q.options}
-                st.selectbox(q.label, list(labels), format_func=labels.get, key=key, help=q.help, on_change=save_answer, args=(q.id,))
-            if current.id == "academic":
-                st.caption("No official class rank or applicable award? The neutral selections avoid treating those as weaknesses in this planner.")
-                with st.expander("A note about your grading scale"):
-                    text_context("grade_note", "Optional grading context", "For example: GPA reported on a 4-point scale; JCU equivalence not yet confirmed.", area=True)
-                    st.caption("Writing a note does not change the score. Ask GRS to confirm how your results should be interpreted.")
-            a, b = st.columns(2)
-            a.button("← Previous area", disabled=current_index==0, on_click=change_area, args=(AREAS[max(0,current_index-1)].id,), width="stretch")
-            b.button("Next area →", disabled=current_index==3, on_click=change_area, args=(AREAS[min(3,current_index+1)].id,), width="stretch", type="primary")
-        if current_result.strength is not None:
-            st.markdown(f'<div class="area-caption"><b>{escape(preparation_label(current_result.strength))}</b> · Exploratory area range: {current_result.low:.0f}–{current_result.high:.0f} / {current.maximum}. Suggestions are in “Your action plan”.</div>', unsafe_allow_html=True)
-
-with plan_tab:
-    st.subheader("A few useful next moves")
-    st.caption("These suggestions follow your selections. Choose a manageable action, then discuss it with a prospective advisor. Checking an action does not award extra points.")
-    if not result.started:
-        st.info("Explore your profile to personalise these suggestions. The starting list below shows questions to investigate.")
-    m1, m2, m3 = st.columns(3)
-    known = [r for r in result.areas if r.strength is not None]
-    focus = AREA_BY_ID[min(known,key=lambda r:r.strength).id].short if known else "Choose an area"
-    for col, value, label in [(m1, f"{result.low}–{result.high}" if result.started else "—", "Exploratory range / 100"), (m2,f"{result.answered}/{result.total}","Questions explored"), (m3,focus,"An area to strengthen")]:
-        col.markdown(f'<div class="summary-metric"><b>{escape(value)}</b><span>{escape(label)}</span></div>', unsafe_allow_html=True)
-    st.write("")
-    filter_area = st.selectbox("Focus your suggestions", ["All areas"] + [a.title for a in AREAS], key="plan_filter")
-    visible = [x for x in actions if filter_area == "All areas" or AREA_BY_ID[x['area']].title == filter_area]
-    show_all = st.toggle("Show all suggestions", value=False, key="show_all_actions")
-    if len(visible) > 6 and not show_all:
-        st.caption(f"Showing the first 6 of {len(visible)} suggestions. Your downloaded plan includes the full list.")
-        visible = visible[:6]
-    if not visible:
-        st.success("Your selections describe well-developed preparation in this area. Ask your advisor to challenge the assessment and review the actual application.")
-    for i, item in enumerate(visible, 1):
-        with st.container(border=True):
-            pending = item['reason'] == "Not explored yet"
-            st.markdown(f'<span class="action-tag {"pending" if pending else ""}">{escape(AREA_BY_ID[item["area"]].short)} · {escape(item["timing"])}</span><div class="action-title">{i:02d} · {escape(item["title"])}</div>', unsafe_allow_html=True)
-            st.write(item['action'])
-            st.caption(f"Something to prepare: {item['prepare']}")
-            key = f"action_{item['id']}"
-            if key not in st.session_state:
-                st.session_state[key] = item['id'] in st.session_state.done
-            st.checkbox("I have worked through this suggestion", key=key, on_change=save_done, args=(item['id'],))
-    st.divider()
-    st.markdown("**Checks to discuss separately**")
-    st.caption("These checks do not add points and this app does not decide eligibility.")
-    c1, c2, c3 = st.columns(3)
-    with c1: select_context("admission_check", "Admission / overseas equivalence")
-    with c2: select_context("english_check", "English requirement or exemption")
-    with c3: select_context("advisor_check", "Prospective advisor support")
-    if context["admission_check"] != "Confirmed by JCU":
-        st.caption("Ask GRS to confirm your admission pathway and academic equivalence before relying on a score estimate.")
-    st.divider()
-    st.markdown("**Take your plan with you**")
-    dl1, dl2, dl3 = st.columns(3)
-    dl1.download_button("Download readable plan", markdown_report(answers,context,st.session_state.done), "my_compass_plan.md", "text/markdown", width="stretch")
-    dl2.download_button("Download print / PDF version", printable_report(answers,context,st.session_state.done), "my_compass_plan.html", "text/html", width="stretch", help="Open the downloaded HTML file in your browser, then select Print / save as PDF.")
-    dl3.download_button("Save answers to reopen", serialise(answers,context,st.session_state.done), "compass_profile.json", "application/json", width="stretch")
-
-with workshop_tab:
-    st.subheader("Make the project easier to explain")
-    st.caption("This is a writing workshop, not an automated assessment of novelty, impact or strategic fit. Entries here do not add points.")
-    wl, wr = st.columns([1.05,1],gap="large")
-    with wl:
-        with st.container(border=True):
-            text_context("topic", "Your topic", "For example: battery thermal management")
-            text_context("method", "The approach you could realistically use", "For example: CFD supported by experiments")
-            text_context("beneficiary", "Who might use the results?", "For example: operators of regional energy storage")
-            text_context("outcome", "What useful change could the results support?", "For example: safer operation during hot weather")
-            select_context("theme", "A possible JCU research connection")
-            text_context("alignment_note", "Explain the genuine connection", "Which problem, place, research group or College priority does the work connect to?", area=True)
-    with wr:
-        st.markdown('<div class="section-kicker">BUILD A CONCEPT, THEN A TITLE</div>',unsafe_allow_html=True)
-        topic, method, beneficiary, outcome = (context[k].strip() for k in ("topic","method","beneficiary","outcome"))
-        if topic and method:
-            title = f"{topic[0].upper()+topic[1:]}: {method[0].lower()+method[1:]}"
-            if outcome: title += f" to support {outcome}"
-            st.markdown("**A starting title to refine**")
-            st.write(title)
-            st.caption("This is a simple template assembled from your wording. Revise it for accuracy, scope and readability.")
+        ring(key='fit_ring',data={
+            'mode':'fit','active':next((c.id for c in checks if CHECK_STEPS[c.id]==st.session_state.fit_step),'interests'),
+            'heading':'YOUR RESEARCH FIT','answered':sum(c.strength is not None for c in checks),'total':8,
+            'started':any(c.strength is not None for c in checks),'low':0,'high':0,
+            'centreLabel':'PREFERENCES DESCRIBED','centreValue':f'{met} / 8','centreDetail':'a starting point for discussion',
+            'areas':[{'id':c.id,'title':c.title,'short':c.title,'maximum':12.5,'strength':c.strength,'answered':int(c.strength is not None),'total':1,'label':c.status} for c in checks]},on_area_change=fit_ring_change)
+        if met==8:
+            st.success('Your selections describe my preferred starting profile. Email me to discuss the research fit and an online interview.')
+        elif any(c.strength is not None for c in checks):
+            st.caption('Keep building your profile. Green shows a preference you have described; orange or yellow suggests a next step. Grey means it still needs exploring.')
         else:
-            st.info("Add your topic and approach to create a starting title.")
-        if topic and beneficiary and outcome:
-            st.markdown("**A starting impact statement**")
-            st.write(f"This project explores {topic} for {beneficiary}. It aims to produce findings that could support {outcome}. The proposal should explain the baseline, measurable outcome and route from findings to practical use.")
-        if context['theme'] != "Not selected yet":
-            st.markdown("**Check the connection**")
-            st.write("Explain the actual contribution, identify a relevant group or advisor, and check the fit with them. A theme selection or a more attractive title does not establish impact or strategic alignment.")
-        st.link_button("Explore JCU's research priorities", "https://www.jcu.edu.au/research", width="stretch")
-        st.link_button("Find researchers and potential collaborators", "https://portfolio.jcu.edu.au/", width="stretch")
-        example = EXAMPLES.get(context['discipline'],EXAMPLES['Engineering and technology'])
-        with st.expander("An illustrative before-and-after"):
-            st.write(f"Broad topic: {example[0]}")
-            st.write(f"More focused starting title: {example[1]}")
-            st.caption(example[2])
-            st.caption("Illustrative wording, not an endorsed project or a verified match to JCU priorities.")
+            st.caption('Your ring updates as you answer. Tap an area to jump to its questions.')
+    current_checks=[c for c in checks if CHECK_STEPS[c.id]==step and not c.met]
+    if current_checks and any(c.strength is not None for c in current_checks):
+        with st.expander('What could I strengthen next?'):
+            for check in current_checks:
+                st.markdown(f'**{check.title}** — {check.suggestion}')
+    with st.container(border=True):
+        contact,button_col=st.columns([1.65,1],gap='large')
+        with contact:
+            st.markdown('<div class="section-label">LET’S TALK ABOUT YOUR IDEAS</div>',unsafe_allow_html=True)
+            st.subheader('Start with a short email')
+            st.write('Tell me what you would like to research and where your experience fits. We can discuss your preparation and arrange an online interview.')
+            st.markdown(f'[{EMAIL}](mailto:{EMAIL})')
+        with button_col:
+            st.link_button('Prepare my PhD enquiry ↗',email_url(fit),type='primary',width='stretch')
+            st.caption('Opens your email app with an editable draft. Add your CV, transcript, research interests, paper links and English evidence or confirmed exemption. No email is sent by this app.')
+        with st.expander('View or copy the email draft'):
+            st.code(email_draft(fit),language=None,wrap_lines=True)
+            st.download_button('Download email draft',email_draft(fit),'phd_enquiry_draft.txt','text/plain')
 
-with method_tab:
-    st.subheader("A transparent estimate, with room for uncertainty")
-    st.write("The four category weights follow JCU's published assessment framework. All selections are self-reported. The app has not reviewed your transcript, research outputs, project or advisors.")
-    st.table({"Area":[a.title for a in AREAS], "Published maximum":[a.maximum for a in AREAS]})
-    st.markdown("**How this planner turns selections into a range**")
-    st.markdown("""
-1. Answer levels run from 0 to 4. Internal question weights combine the answers in each area.
-2. An unanswered item can span its full range. It stays grey until some preparation in that area is described.
-3. A selected level has an app-defined ±10-percentage-point sensitivity margin, bounded by 0–100%. This is **not a statistical confidence interval**.
-4. A neutral class-rank or award selection is removed from that area's internal calculation.
-5. The academic area uses **conservative app-only ceilings** of 37, 42 or 50 points, inspired by the rubric's academic bands. These are planning assumptions, not binding JCU rules. Unknown answers do not impose a low ceiling.
-6. The four area ranges are added, then rounded outward to whole numbers. There is no predicted funding threshold or probability of success.
-""")
-    with st.expander("See the academic planning ceilings"):
-        st.table({"Self-reported profile element":["Recent grades ≤74% or research pathway not yet established", "Recent grades 75–84% or Honours IIA/comparable preparation", "Recent grades ≥85% and outstanding research qualification/preparation"], "App planning ceiling":["37 / 50", "42 / 50", "50 / 50"]})
-        st.caption("Where two known answers imply different ceilings, the lower one is used. A ceiling never sets a minimum score. A low score is not an admission refusal; a high score does not establish eligibility.")
-    with st.expander("See every internal question weight"):
-        st.table({"Area":[AREA_BY_ID[q.area].short for q in QUESTIONS], "Question":[q.label for q in QUESTIONS], "Internal weight (app assumption)":[q.weight for q in QUESTIONS]})
-        st.caption("Internal weights sum to 100 within each area before optional neutral answers are excluded. Only the four outer maxima are JCU's published weights.")
-    st.markdown("**Useful boundaries**")
-    st.write("The current rubric considers research-output quality without a fixed points-per-paper schedule. There is no automatic journal-count bonus in this app. The published GPA descriptions are ≥85%, 75–84% and ≤74%; the app does not introduce an 80% eligibility cutoff. First-class honours and ranking first in a cohort are different concepts.")
-    st.write("Actual outcomes depend on JCU's assessment, qualification equivalence, relative opportunity, the applicant pool, available funding and any priority or strategic allocation. Overseas applicants should ask GRS about grade equivalence. Always check current admission requirements and scholarship dates on JCU's website.")
-    st.caption(f"Sources checked {CHECKED_ON}. This app does not automatically update its model when university policies change.")
-    for name,url in SOURCES:
-        st.markdown(f"- [{name}]({url})")
-    st.markdown("**Questions for GRS or your prospective advisor**")
-    st.write("Which qualification and recent grades will be assessed? Is my research training sufficient? What should I strengthen before applying? Are research costs covered? Which scholarship route and current round are appropriate?")
-    st.markdown("Contact: [grs@jcu.edu.au](mailto:grs@jcu.edu.au)")
+with scholarship_tab:
+    st.markdown('<div class="section-label">SECOND, PLAN THE FUNDING APPLICATION</div>',unsafe_allow_html=True)
+    st.subheader('Scholarship preparation')
+    st.write('Once we have discussed the project and supervision fit, explore the four areas used in the JCU scholarship framework.')
+    st.caption('You can explore this stage at any time. The range is an informal self-assessment; it is not a JCU mark, rank or funding prediction.')
+    selections=st.session_state.candidate['scholarship']
+    score=scholarship_result(selections)
+    sl,sr=st.columns([0.9,1.35],gap='large')
+    with sl:
+        ring(key='scholar_ring',data={'mode':'scholarship','active':st.session_state.scholar_area,'heading':'YOUR SCHOLARSHIP COMPASS',**score},on_area_change=scholar_ring_change)
+        st.caption('Category weights: academic record 50, research skills 20, project 15 and team 15. Unexplored areas keep the range wide.')
+    with sr:
+        st.radio('Choose a scholarship area',list(SCHOLARSHIP),format_func=lambda k:SCHOLARSHIP[k]['short'],key='scholar_area',horizontal=True,label_visibility='collapsed')
+        area=st.session_state.scholar_area
+        spec=SCHOLARSHIP[area]
+        with st.container(border=True):
+            st.markdown(f'<div class="section-label">{spec["maximum"]} / 100 · PUBLISHED CATEGORY WEIGHT</div>',unsafe_allow_html=True)
+            st.subheader(spec['title'])
+            key='candidate_scholar_'+area
+            st.session_state.setdefault(key,selections[area])
+            st.selectbox(spec['question'],list(spec['options']),format_func=lambda k:spec['options'][k][0],key=key,on_change=save_scholarship,args=(area,))
+            st.caption(spec['help'])
+            st.markdown('**Three useful next moves**')
+            for tip in spec['tips']:
+                st.markdown('- '+tip)
+    with st.expander('Shape an engineering project with impact'):
+        st.caption('Make the connection real: a useful problem, a suitable method and a clear group who could use the result.')
+        for name,label,placeholder in [('topic','The problem you want to study','For example: reliable battery cooling in hot conditions'),('benefit','Who could use the findings, and how?','For example: regional energy operators choosing safer cooling designs')]:
+            key='candidate_project_'+name
+            st.session_state.setdefault(key,st.session_state.candidate['project'][name])
+            st.text_input(label,key=key,max_chars=600,placeholder=placeholder,on_change=save_project,args=(name,))
+        project=st.session_state.candidate['project']
+        if project['topic'] and project['benefit']:
+            st.write(f"A starting concept to refine: investigate {project['topic']} and explain how the findings could help {project['benefit']}.")
+        st.markdown('[Explore JCU research priorities ↗](https://www.jcu.edu.au/research)')
+    with st.expander('How the estimate works · official information'):
+        st.write('Four broad descriptions replace the longer questionnaire. Academic ranges follow the published rubric bands; the skills, project and team descriptions use simplified app-defined ranges. Unknown areas span 0 to the category maximum. We add the lower and upper endpoints and round outward. The result is not a statistical confidence interval.')
+        st.write('Your CFD skills, GPA target and publication target in stage 1 are supervision preferences. They do not create an official JCU eligibility rule or fixed publication bonus in stage 2. Qualification equivalence, relative opportunity, project detail, the applicant pool, priority routes and available funding still need formal consideration.')
+        st.markdown('[JCU scholarship rubric ↗](https://www.jcu.edu.au/applying-to-jcu/domestic/hdr-applications/Scholarship-Scoring-Rubric_Final.pdf) · [Scholarship procedure ↗](https://www.jcu.edu.au/policy/academic-governance/research-education/scholarship-scoring-procedure) · [International scholarships ↗](https://www.jcu.edu.au/graduate-research-school/hdr-candidates/postgraduate-research-scholarships/hdr-scholarships-for-international-candidates)')
+        st.caption(f'Sources reviewed {REVIEW_DATE}. Always check the latest GRS requirements and dates.')
 
-st.divider()
-st.caption("A guide for reflection and discussion. Independent of James Cook University. No scholarship outcome is implied.")
+with st.expander('Save or reopen your progress'):
+    st.caption('Your answers stay in this session. Download a profile to keep them; no documents or emails are submitted.')
+    save_col,reset_col=st.columns(2)
+    save_col.download_button('Save my progress',save_candidate(st.session_state.candidate),'khatamifar_phd_profile.json','application/json',width='stretch')
+    reset_col.button('Start fresh',on_click=reset,width='stretch',help='Save your current progress first if you want to keep it.')
+    st.file_uploader('Reopen a saved profile',type=['json'],key='saved_profile')
+    st.button('Restore progress',on_click=restore)
+    if 'restore_message' in st.session_state:
+        st.info(st.session_state.restore_message)
 
+st.markdown('<div class="footer"><span class="colour-dot orange"></span><span class="colour-dot yellow"></span><span class="colour-dot green"></span><span class="colour-dot cyan"></span><span class="colour-dot blue"></span><span>For an initial conversation. Supervision, admission and funding are confirmed through review.</span></div>',unsafe_allow_html=True)

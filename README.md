@@ -1,75 +1,71 @@
-# PhD Scholarship Compass
+# PhD with Dr Mehdi Khatamifar
 
-A complete Streamlit app for prospective PhD candidates to explore their preparation for JCU research scholarships. An interactive four-segment ring moves from red through amber to green as self-reported preparation strengthens. Unexplored areas stay grey.
+A simpler, personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatamifar at JCU](https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2).
 
-**Independent and unofficial. Suggestions and exploratory estimates only—not a JCU assessment, supporting evidence, an eligibility decision, a rank or scholarship odds.**
+## Install this update
 
-## What is included
+This update ZIP contains **only changed and new files**. Extract its contents over your existing app/repository root, preserving the `compass/`, `tests/` and `.streamlit/` paths. Replace matching files and add the new ones. Keep the existing `requirements.txt` and other files.
 
-- Clickable ring with the published 50 / 20 / 15 / 15 category weights.
-- 21 guided questions across academics, research skills, project and advisory team.
-- Uncertainty-aware planning ranges rather than an exact predicted mark.
-- Personalised next steps: research collaboration, stronger analysis, writing, project impact, strategic fit, funding, supervision and resources.
-- A project-title and impact-statement workshop, with JCU research links.
-- Neutral options for unavailable class ranks and inapplicable awards.
-- JSON progress save/restore, Markdown plans, and standalone printable HTML plans that can be saved as PDF.
-- A fictional example profile, reset control and published methodology.
-- No API key, external AI service, database, frontend build or paid library.
-- Behavioural tests and Streamlit app tests.
+Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
-## Fastest deployment: GitHub → Streamlit
+## Two stages
 
-1. Extract the ZIP on your computer. Open the `phd-scholarship-compass` folder.
-2. Create a GitHub repository, for example `phd-scholarship-compass`.
-3. Upload the **contents** of that folder to the repository. Do not upload the ZIP itself. Preserve the `compass/`, `.streamlit/` and `tests/` folders. `streamlit_app.py` and `requirements.txt` should appear at the repository root.
-4. At <https://share.streamlit.io/>, sign in, connect GitHub, and create an app from that repository.
-5. Select the repository, branch (usually `main`) and entry point **`streamlit_app.py`**. In Advanced settings, choose **Python 3.12**. No secrets are needed.
-6. Deploy and share the resulting app URL with candidates.
+### 1. PhD with me
 
-If you uploaded the enclosing folder instead, use `phd-scholarship-compass/streamlit_app.py` as the entry point and ensure Streamlit finds the requirements file. Uploading the contents to the repository root is simpler.
+A three-step enquiry check covers research interests, technical skills and qualifications. It reflects the supervisor's stated preferences:
 
-Official deployment guide: <https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy>
+- A research connection and relevant research preparation.
+- Hands-on CFD experience and use of a solver such as ANSYS Fluent/CFX or OpenFOAM.
+- Some coding experience and familiarity with AI, machine learning or neural networks.
+- GPA **strictly above 85%**, using an appropriate percentage record or confirmed equivalent.
+- At least **two published peer-reviewed journal papers**, with **three or more preferred**.
+- An English proficiency certificate meeting JCU's current requirement, or a confirmed JCU exemption.
+
+The eight-segment ring shows preferences described in the candidate's self-report. Unexplored areas are grey, developing areas orange/yellow and described preferences green. It is not an admission score. Clicking a segment opens the relevant step. Suggestions appear in a compact expander.
+
+The email button prepares an editable enquiry to **mehdi.khatamifar2@jcu.edu.au**, summarising the actual selections and requesting a discussion/online interview. It does not send email, attach documents or book a meeting. Contact remains available when a candidate has gaps to discuss.
+
+### 2. Scholarship preparation
+
+The second tab has four short self-assessment descriptions, viewed one area at a time. The four published category maxima remain 50/20/15/15. The ring shows an indicative planning range and concise improvement suggestions. Project-development help and the explanation of assumptions are collapsed by default.
+
+Stage 1 preferences are separate from JCU's formal admission and scholarship rules. Counts of papers, technical skills and a green enquiry ring do not automatically award scholarship points or establish eligibility.
+
+## Appearance
+
+The supplied palette is used throughout:
+
+| Colour | Hex |
+|---|---|
+| Orange | `#F5542E` |
+| Yellow | `#F2C327` |
+| Green | `#008B6E` |
+| Cyan | `#00AEDE` |
+| Blue | `#0067AD` |
+
+The design has two main tabs, no sidebar form, shorter panels, compact ring legends, responsive styles and light motion. Reduced-motion preferences are respected.
 
 ## Run locally
 
-Use Python 3.12 (recommended).
-
-```bash
-python -m venv .venv
-```
-
-Activate the environment:
-
-- Windows: `.venv\Scripts\activate`
-- macOS / Linux: `source .venv/bin/activate`
-
-Then:
+In the existing project environment:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m streamlit run streamlit_app.py
 ```
 
-Open the localhost URL shown in the terminal. The only direct runtime dependency is the tested Streamlit version in `requirements.txt`.
+## Save and reopen
 
-## How the scoring works
-
-The four outer maxima come from JCU's published assessment framework. All internal question weights, answer-to-level mappings, uncertainty margins, action ordering and academic planning ceilings are **app design assumptions**. The model is not calibrated against JCU panel decisions. The range is not a confidence interval.
-
-An unanswered item widens the range rather than being treated as a failure. A neutral rank/award is omitted from its area's internal calculation. Publication status and project-workshop wording do not add automatic points. A strong thesis or report can be described without a journal paper.
-
-Read [METHODOLOGY.md](METHODOLOGY.md) before presenting this as a planning tool. The same explanation is visible in the app.
+The bottom expander exports and restores a JSON profile. Data remains in the app session unless downloaded; there is no database or external AI call. The hosting provider handles normal connection/session data. This redesigned version uses profile schema 2; old general-planner profiles are not imported.
 
 ## Customise
 
-- `compass/content.py`: questions, labels, suggestions, JCU source URLs, examples and review date.
-- `compass/engine.py`: transparent planning calculations and suggestion ordering.
-- `compass/ring.js` and `compass/ring.css`: the accessible interactive ring.
-- `compass/style.css` and `.streamlit/config.toml`: appearance and theme.
-- `streamlit_app.py`: interface, workflow and downloads.
-- `compass/reports.py`: downloadable plan wording.
+- `compass/candidate.py`: supervisor preferences, research topics, fit logic, email draft, scholarship bands and profile validation.
+- `streamlit_app.py`: the two-stage workflow.
+- `compass/ring.js` and `compass/ring.css`: the two ring modes and interactions.
+- `compass/style.css` and `.streamlit/config.toml`: the five-colour visual design.
 
-The title workshop uses templates; it does not call an AI model or analyse scientific novelty. Selecting a JCU theme never automatically verifies alignment. International and domestic context changes guidance context, not the numerical model. The app covers the four standard framework categories, not separate scoring systems for externally funded schemes or JCU Singapore awards.
+The app now uses `candidate.py` for both stages. Older general-planner modules can remain in the repository without affecting this interface. See `METHODOLOGY.md` for the current estimate, which replaces the earlier detailed-question model in the interface.
 
 ## Verify
 
@@ -77,30 +73,19 @@ The title workshop uses templates; it does not call an AI model or analyse scien
 python -m unittest discover -s tests -v
 ```
 
-The suite checks uncertainty, ceilings, neutral answers, publication handling, safe profile import/export, HTML escaping, navigation, saved answers and reset. Open the running app once to verify the browser-only ring interaction after any frontend changes.
-
-Optional JavaScript DOM checks (Node.js and `jsdom` are for development tests only; Streamlit deployment does not need them):
+Optional ring DOM checks, for development only:
 
 ```bash
 npm install --no-save jsdom
 node --test tests/test_ring.cjs
 ```
 
-These additional checks cover segment colours, displayed ranges, pointer and keyboard navigation, accessible labels and clean rerendering. They do not replace a real browser layout check.
+The Python suite includes the new enquiry journey and the retained general-planner compatibility tests. See `VALIDATION.md` for tested behaviour and the browser-review limitation.
 
-## Privacy and operation
+## Sources
 
-There are no names or contact-detail fields, database writes, analytics scripts or external AI calls. Answers reside in the app's running session; reloading or closing can lose them. Candidates can download a JSON profile and restore it later. A hosting provider still handles normal network and session information. Do not put candidate profiles or personal reports into the public GitHub repository. The supplied `.gitignore` excludes the standard exported filenames.
+Supervisor research topics and contact: [JCU profile](https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2). Personal GPA/publication/skills preferences were supplied by the supervisor for this app.
 
-Source review: **9 December 2026**. This app does not automatically refresh university policies, deadlines, grade conversions or funding information. Review the official pages before each intake and update the review date. Only JCU can assess overseas equivalence and make admission or scholarship decisions.
+Scholarship reference: [JCU rubric](https://www.jcu.edu.au/applying-to-jcu/domestic/hdr-applications/Scholarship-Scoring-Rubric_Final.pdf), [scoring procedure](https://www.jcu.edu.au/policy/academic-governance/research-education/scholarship-scoring-procedure), [international scholarships](https://www.jcu.edu.au/graduate-research-school/hdr-candidates/postgraduate-research-scholarships/hdr-scholarships-for-international-candidates), and [research priorities](https://www.jcu.edu.au/research).
 
-## Official sources
-
-- [Scholarship scoring procedure](https://www.jcu.edu.au/policy/academic-governance/research-education/scholarship-scoring-procedure)
-- [Detailed assessment rubric](https://www.jcu.edu.au/applying-to-jcu/domestic/hdr-applications/Scholarship-Scoring-Rubric_Final.pdf)
-- [Assessment framework, Appendix 1](https://www.jcu.edu.au/policy/academic-governance/research-education/scholarship-scoring-procedure/Appendix-1-HDR-Scholarship-Applicant-Assessment-Framework.pdf)
-- [Primary Advisor Statement](https://www.jcu.edu.au/applying-to-jcu/domestic/hdr-applications/primary-advisor-statement)
-- [International HDR scholarships](https://www.jcu.edu.au/graduate-research-school/hdr-candidates/postgraduate-research-scholarships/hdr-scholarships-for-international-candidates)
-- [JCU research](https://www.jcu.edu.au/research)
-
-No JCU logo or claim of university endorsement is included.
+Sources reviewed 9 December 2026. Formal supervision, admission, English requirements, overseas equivalence and funding are confirmed through review.

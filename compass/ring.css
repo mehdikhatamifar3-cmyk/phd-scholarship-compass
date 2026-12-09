@@ -1,22 +1,25 @@
-#compass-ring {font-family:var(--st-font, sans-serif);color:var(--st-text-color,#183148);padding:12px 0 0;}
-.ring-eyebrow {font-size:11px;letter-spacing:2px;font-weight:700;text-align:center;color:#65768b;}
-svg {display:block;width:100%;max-width:410px;margin:-4px auto -5px;overflow:visible;}
-.sector-arc {transition:stroke .45s ease,stroke-width .2s ease;}
-.ring-sector {cursor:pointer;outline:none;}
-.ring-sector:hover .sector-arc, .ring-sector:focus .sector-arc {stroke-width:43;filter:drop-shadow(0 2px 3px #13364b25);}
-.ring-sector:focus-visible .sector-arc {outline:2px solid #157f83;}
-.sector-number {font-weight:800;font-size:15px;pointer-events:none;}
-.centre-score {font-size:43px;font-weight:750;letter-spacing:-2px;fill:var(--st-text-color,#183148);}
-.centre-kicker {font-size:10px;font-weight:650;letter-spacing:1.5px;fill:#738399;}
-.centre-detail {font-size:12px;fill:#64768b;}
-.centre-progress {font-size:11px;fill:#16847e;font-weight:650;}
-.ring-nav {display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:440px;margin:0 auto;}
-.area-button {display:flex;align-items:center;gap:9px;text-align:left;padding:12px 10px;border:1px solid #e0e8ee;border-radius:13px;background:var(--st-background-color,#fff);color:var(--st-text-color,#183148);cursor:pointer;font:inherit;min-height:68px;transition:border-color .2s,background .2s;}
-.area-button.selected {border-color:#178e87;background:#178e870b;box-shadow:0 0 0 1px #178e8733;}
-.area-button:hover,.area-button:focus-visible {border-color:#178e87;}
-.area-dot {display:grid;place-items:center;flex:0 0 25px;width:25px;height:25px;border-radius:50%;font-size:11px;color:white;font-weight:700;}
-.area-label {font-size:12px;font-weight:650;line-height:1.35;}
-.area-label small {display:block;font-size:10px;font-weight:400;color:#748399;margin-top:3px;}
-.ring-note {font-size:11px;line-height:1.7;color:#7b8795;text-align:center;max-width:370px;margin:17px auto 3px;}
-@media(max-width:360px){.ring-nav{grid-template-columns:1fr;}.centre-score{font-size:40px;}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;}}
+#compass-ring{font-family:var(--st-font,sans-serif);color:#183e57;padding:9px 5px 0;}
+.ring-eyebrow{font-size:10px;letter-spacing:1.7px;font-weight:750;text-align:center;color:#0067AD;}
+svg{display:block;width:100%;max-width:330px;margin:-5px auto -10px;overflow:visible;}
+.sector-arc{transition:stroke .5s ease,stroke-width .2s ease;animation:appear .3s ease-out;}
+.ring-sector{cursor:pointer;outline:none;}
+.ring-sector:hover .sector-arc,.ring-sector:focus .sector-arc{stroke-width:43;filter:drop-shadow(0 2px 3px #0067ad25);}
+.ring-sector:focus-visible .sector-arc{filter:drop-shadow(0 0 3px #0067AD);}
+.sector-number{font-weight:800;font-size:14px;pointer-events:none;}
+.centre-score{font-size:42px;font-weight:750;letter-spacing:-1.5px;fill:#0067AD;}
+.centre-kicker{font-size:9px;font-weight:650;letter-spacing:1.2px;fill:#607d90;}
+.centre-detail{font-size:10px;fill:#60788b;}
+.centre-progress{font-size:10px;fill:#008B6E;font-weight:650;}
+.ring-nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;max-width:360px;margin:0 auto;}
+.area-button{display:flex;align-items:center;gap:7px;text-align:left;padding:8px 5px;border:0;border-radius:8px;background:transparent;color:#294e64;cursor:pointer;font:inherit;min-height:37px;transition:background .2s;}
+.area-button.selected{background:#00AEDE0e;}
+.area-button:hover,.area-button:focus-visible{background:#00AEDE1a;outline:1px solid #00AEDE66;}
+.area-dot{display:grid;place-items:center;flex:0 0 21px;width:21px;height:21px;border-radius:50%;font-size:9px;color:#183e57;font-weight:750;}
+.area-label{font-size:10px;font-weight:650;line-height:1.35;}
+.area-label small{display:block;font-size:9px;font-weight:400;color:#6d8596;margin-top:2px;}
+[data-mode="fit"] .area-label small{display:none;}
+[data-mode="fit"] .area-button{min-height:31px;padding:5px;}
+.ring-note{font-size:10px;line-height:1.6;color:#7a8d98;text-align:center;max-width:330px;margin:10px auto 2px;}
+@keyframes appear{from{opacity:.55}to{opacity:1}}
+@media(max-width:360px){.area-label{font-size:9px;}.ring-nav{gap:2px 4px;}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}

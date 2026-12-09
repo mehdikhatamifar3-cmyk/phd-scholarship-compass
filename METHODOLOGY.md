@@ -1,64 +1,39 @@
-# Methodology and limitations
+# Current two-stage planning model
 
-Model version: 1.0. Source review: 9 December 2026.
+Version 2.0. Source review: 9 December 2026.
 
-## Published framework versus this app
+## Stage 1: an enquiry profile
 
-JCU publishes four maximum scores: academic performance 50; candidate experience and skills 20; project 15; advisory team and environment 15. Academic performance considers more than GPA. The rubric's academic descriptions use ≥85%, 75–84%, and ≤74%; there is no new 80% eligibility rule in this app.
+The first stage reflects Dr Mehdi Khatamifar's stated supervision preferences. It is a candidate's self-report for an initial discussion, not an automated admission decision.
 
-The planning model below is original and unvalidated. It does not reproduce an official panel algorithm. Individual ranks, funding thresholds and award probabilities are not calculated. The model does not assess admission, overseas equivalence, relative opportunity or priority allocation.
+There are eight equal visual segments: research connection, research preparation, CFD/solver experience, coding, AI/ML familiarity, GPA, published papers and English proficiency. The centre counts preferences described. It is not a score out of 100.
 
-## Item levels
+- CFD requires at least project experience and selection of a solver actually used.
+- Basic scripting and introductory AI/ML familiarity meet the stated starting targets; more advanced answers remain useful context.
+- The GPA target is **strictly greater than 85%**. An unconverted overseas GPA remains unexplored, rather than being converted or judged low. A stored percentage is ignored when the candidate chooses another grading scale.
+- The published-paper minimum is **two**; **three or more is preferred**. Manuscripts under review do not count as published papers.
+- A self-reported certificate meeting the current JCU requirement or a confirmed JCU exemption describes the English preference. The app does not validate certificates.
+- Honours/research-master's/substantial master's-thesis descriptions indicate research preparation to discuss. Other pathways receive development guidance rather than an admission refusal.
 
-Most questions offer five descriptions mapped to 0, 1, 2, 3 or 4. The grade question maps its three bands to 2, 3 or 4. These level numbers are app assumptions. An unknown answer has no selected level. Optional class-rank and award questions can be neutral.
+Grey means not yet explored. Orange and yellow indicate developing preparation. Green means the candidate has described the relevant preference. Missing preferences never block the email contact or scholarship tab.
 
-## Question weights
+Email content is assembled from the actual selections. The candidate opens their own email client, edits the draft, attaches documents and decides whether to send. The app neither sends email nor schedules an interview.
 
-Internal weights sum to 100 within each area and are entirely app-defined:
+## Stage 2: scholarship preparation
 
-| Area | Question IDs and weights |
-|---|---|
-| Academic | qualification 18; grades 30; thesis 24; outputs 20; standing 5; recognition 3 |
-| Skills | thinking 30; writing 30; experience 25; methods 15 |
-| Project | question 20; alignment 25; impact 25; internship 10; funding 20 |
-| Team | supervision 20; expertise 20; mentoring 20; team_research 20; resources 15; ecr 5 |
+Four broad self-assessment choices replace the earlier 21-question interface. The published category maxima are 50 for academics, 20 for research skills, 15 for project and 15 for advisory team/environment.
 
-## Range calculation
+| Area | Developing | Working / strong | Highest description |
+|---|---|---|---|
+| Academics | 0–37 | 37.5–42 | 42.5–50 |
+| Research skills | 0–10 | 10–14.5 | 15–20 |
+| Project | 0–7 | 7–11 | 11.5–15 |
+| Team | 0–7 | 7–11 | 11.5–15 |
 
-For a known level L, set x = L/4. Its lower fraction is max(0, x−0.10); its upper fraction is min(1, x+0.10). The 0.10 margin is an illustrative sensitivity allowance, not sampling uncertainty and not an empirical confidence interval.
+Academic ranges reflect the rubric's published bands. The simplified subranges for the other areas are app assumptions, not official JCU point schedules. An unknown area spans 0 to its maximum. Add the four lower endpoints and upper endpoints, then round outward to whole numbers. A completely blank profile displays no numeric estimate. The range is not a statistical confidence interval or a prediction of scholarship success.
 
-For an unknown item, use a lower fraction of 0 and upper fraction of 1. Exclude neutral optional items from the denominator. Combine the fractions with the internal weights, then multiply by the area's published maximum. This creates a planning range rather than treating unanswered questions as demonstrated weakness.
+The stage-1 fit count, paper count and GPA are not automatically converted into stage-2 marks. The candidate must consider the full academic/research profile. In particular, JCU's published top GPA description includes 85%, whereas the supervisor's personal target is strictly above 85%; these are separate criteria.
 
-## Academic planning ceilings
+Project wording and selecting a theme do not establish strategic fit. Coaching prompts encourage real impact, collaboration, stronger research outputs and discussion of supervision/resources. Formal review still considers qualification equivalence, relative opportunity, project detail, priority schemes, competition and available funding.
 
-The app conservatively limits the academic range's endpoints as follows:
-
-- Known recent grades ≤74%: ceiling 37/50.
-- Known recent grades 75–84%: ceiling 42/50.
-- Honours IIA/comparable qualification selection: ceiling 42/50.
-- A qualification/pathway still developing or needing equivalence review: ceiling 37/50.
-- Otherwise: ceiling 50/50.
-- If two known selections imply different ceilings, use the lower ceiling.
-- Unknown answers do not impose a lower ceiling.
-
-**These are app-only conservative assumptions inspired by the rubric's descriptions, not official compulsory JCU ceilings.** They do not set a minimum score or determine eligibility. Real panels may interpret the candidate's complete record differently. This approach intentionally avoids implying that accumulating minor checklist items automatically overcomes a weaker academic record.
-
-## Colour and completion
-
-Each segment's angular width represents its published category maximum, not the estimated score. Colour reflects the internal weighted average of known answers, with the academic planning ceiling applied. An entirely unknown area stays grey. A segment can be green while some answers are unresolved; completion is shown separately. The thin inner progress ring shows questions explored, not achievement. Segment labels and question counts accompany colour for accessibility.
-
-## Overall range
-
-Add the four lower endpoints and the four upper endpoints. Round the lower total down and upper total up to whole numbers. On a completely blank profile, display no score despite the mathematical range being 0–100. Partial profiles can have a very wide range.
-
-## Suggestions
-
-An unknown or level-0/1/2 item produces a coaching action. Actions are ordered by an app-defined combination of its area weight, internal weight and development need. This ordering is not a prediction of additional JCU points. Optional publication context can add a publication-development action, without changing the numerical score. Completing an action checkbox never changes the estimate; candidates must revisit their self-assessment to describe changed preparation.
-
-No fixed bonus is assigned to a journal count, first authorship, quartile, a project title, a research-theme selection, applicant nationality or a certificate. A thesis or technical report can be described as a strong output. A submitted manuscript is not described as an accepted paper.
-
-## Safe interpretation
-
-Use the output to prepare for a conversation with GRS or an advisor. It is not proof of missing qualifications or sufficient preparation, not supporting application evidence and not an official ranking. Do not label it a scholarship probability or a pass/fail result. Update source links, content and review dates when JCU changes its framework.
-
-Official sources are linked in the app and README. Consult JCU for current admission requirements, grade equivalence, priority schemes, scholarship dates, conditions and funding availability.
+The app's current runtime model is `compass/candidate.py`. Retained earlier modules are not used to calculate the two-stage interface.
