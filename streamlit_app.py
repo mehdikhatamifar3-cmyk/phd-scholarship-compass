@@ -149,7 +149,7 @@ if selected_stage:
                     back,next_col=st.columns(2)
                     back.button('← Back',disabled=step==0,on_click=choose_step,args=(max(0,step-1),),width='stretch')
                     next_col.button('Next →',disabled=step==2,on_click=choose_step,args=(min(2,step+1),),type='primary',width='stretch')
-            with right:
+            with right, st.container(key='fit_ring_dock'):
                 ring(key='fit_ring',data={
                     'mode':'fit','active':next((c.id for c in checks if CHECK_STEPS[c.id]==st.session_state.fit_step),'interests'),
                     'heading':'YOUR RESEARCH FIT','answered':sum(c.strength is not None for c in checks),'total':8,
@@ -159,7 +159,7 @@ if selected_stage:
                 if met==8:
                     st.success('Your selections describe my preferred starting profile. Email me to discuss the research fit and an online interview.')
                 elif any(c.strength is not None for c in checks):
-                    st.caption('Keep building your profile. Green shows a preference you have described; orange or yellow suggests a next step. Grey means it still needs exploring.')
+                    st.caption('Keep building your profile. Deeper orange shows stronger preparation; pale orange suggests a next step. Grey means it still needs exploring.')
                 else:
                     st.caption('Your ring updates as you answer. Tap an area to jump to its questions.')
             current_checks=[c for c in checks if CHECK_STEPS[c.id]==step and not c.met]
@@ -187,7 +187,7 @@ if selected_stage:
             score=scholarship_result(selections)
             suggestions=action_plan(selections,{})
             sl,sr=st.columns([0.9,1.35],gap='large')
-            with sl:
+            with sl, st.container(key='scholar_ring_dock'):
                 ring(key='scholar_ring',data={'mode':'scholarship','active':st.session_state.scholar_area,'heading':'YOUR SCHOLARSHIP COMPASS',**score},on_area_change=scholar_ring_change)
                 st.caption('Category weights: academic record 50, research skills 20, project 15 and team 15. Unexplored areas keep the range wide.')
             with sr:

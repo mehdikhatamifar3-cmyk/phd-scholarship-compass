@@ -23,15 +23,15 @@ A three-step enquiry check covers research interests, technical skills and quali
 - At least **two published peer-reviewed journal papers**, with **three or more preferred**.
 - An English proficiency certificate meeting JCU's current requirement, or a confirmed JCU exemption.
 
-The eight-segment ring shows preferences described in the candidate's self-report. Unexplored areas are grey, developing areas orange/yellow and described preferences green. It is not an admission score. Clicking a segment opens the relevant step. Suggestions appear in a compact expander.
+The eight-segment ring shows preferences described in the candidate's self-report. Unanswered areas are light grey. Answered areas use a single orange scale, from pale peach for developing preparation to deep orange for stronger preparation. It is not an admission score. Clicking a segment opens the relevant step. Suggestions appear in a compact expander.
 
 The email button prepares an editable enquiry to **mehdi.khatamifar2@jcu.edu.au**, summarising the actual selections and requesting a discussion/online interview. It uses `%20` for spaces and encoded CRLF line endings, so Outlook does not display form-style `+` separators. It does not send email, attach documents or book a meeting. Contact remains available when a candidate has gaps to discuss. The publication field is labelled **Number of published journal papers**.
 
 ### 2. Scholarship preparation
 
-The scholarship card opens the original **21 detailed option-based questions**, viewed one area at a time: qualifications, GPA, thesis and outputs; research experience and skills; project quality and impact; and supervision and resources. The four published category maxima remain 50/20/15/15, and the planning calculations are unchanged. The compact ring, progress indicators and previous/next controls keep the flow clear. Improvement suggestions, project help and the scoring explanation are collapsed by default.
+The scholarship card opens the original **21 detailed option-based questions**, viewed one area at a time: qualifications, GPA, thesis and outputs; research experience and skills; project quality and impact; and supervision and resources. The four published category maxima remain 50/20/15/15, and the planning calculations are unchanged. The live ring, progress indicators and previous/next controls keep the flow clear. Improvement suggestions, project help and the scoring explanation are collapsed by default.
 
-Stage 1 preferences are separate from JCU's formal admission and scholarship rules. Counts of papers, technical skills and a green enquiry ring do not automatically award scholarship points or establish eligibility.
+Stage 1 preferences are separate from JCU's formal admission and scholarship rules. Counts of papers, technical skills and a completed enquiry ring do not automatically award scholarship points or establish eligibility.
 
 ## Appearance
 
@@ -46,6 +46,8 @@ The supplied palette is used throughout:
 | Blue | `#0067AD` |
 
 The reference-inspired design uses a charcoal backdrop, a light research-fit card, an orange scholarship card, a perforated divider, perspective tilt and a 3D flip. The chosen path widens while the other card parks at the edge. On phones, the parked card becomes a compact bar above the selected path. Reduced-motion preferences disable transitions. Front faces are keyboard-accessible buttons; Escape returns to both cards when focus is in the card header.
+
+Version 3.1 introduces raised, bevelled ring segments, a recessed centre dial and a fine completion track. The enlarged desktop dial is centred on the white workspace edge, so half extends over the charcoal background. The enquiry dial sits on the right edge and the scholarship dial on the left. On narrower screens the ring stays inside the panel and the form and ring stack vertically. Colours transition smoothly as answers change; unanswered and answered-low areas remain distinct. The small inner ticks show answer completion, while orange intensity shows preparation. Both the wedges and the labelled area buttons support navigation, and score changes are announced to screen readers.
 
 ## Run locally
 

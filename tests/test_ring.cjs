@@ -20,11 +20,11 @@ async function mount(strengths = [0, .5, 1, null]) {
   return {dom,doc:dom.window.document,events,render,props};
 }
 
-test('four sectors distinguish red, amber, green and unexplored grey', async () => {
+test('four sectors use progressively deeper orange and unexplored grey', async () => {
   const {doc}=await mount();
   const arcs=[...doc.querySelectorAll('.sector-arc')];
   assert.equal(arcs.length,4);
-  assert.deepEqual(arcs.map(x=>x.getAttribute('stroke')),['rgb(245,84,46)','rgb(242,195,39)','rgb(0,139,110)','#d9e1e8']);
+  assert.deepEqual([...doc.querySelectorAll('.ring-sector')].map(x=>x.dataset.colour),['rgb(255,226,212)','rgb(248,131,101)','rgb(204,59,26)','#dce1e3']);
   assert.equal(doc.querySelector('.centre-score').textContent,'40–72');
   assert.equal(doc.querySelector('.centre-progress').textContent,'10 / 21 questions explored');
 });
@@ -44,13 +44,51 @@ test('accessible card buttons navigate, and weights appear in labels', async () 
   assert.equal(doc.querySelectorAll('.area-button[aria-pressed="true"]').length,1);
 });
 
-test('rerender replaces old nodes and an empty profile displays no numeric score', async () => {
+test('rerender preserves the dial and an empty profile displays no numeric score', async () => {
   const {doc,render,props}=await mount();
+  const original=doc.querySelector('svg');
   props.data.started=false; props.data.answered=0;
   render(props);
   assert.equal(doc.querySelectorAll('svg').length,1);
   assert.equal(doc.querySelectorAll('.area-button').length,4);
   assert.equal(doc.querySelector('.centre-score').textContent,'Start here');
+  assert.equal(doc.querySelector('svg'),original);
+});
+
+test('an unanswered profile is all grey while an answered zero is pale orange', async () => {
+  const {doc,render,props}=await mount([null,null,null,null]);
+  assert.ok([...doc.querySelectorAll('.ring-sector')].every(x=>x.dataset.colour==='#dce1e3'));
+  props.data.areas[0].strength=0;
+  render(props);
+  assert.equal(doc.querySelector('[data-area="academic"]').dataset.colour,'rgb(255,226,212)');
+  assert.equal(doc.querySelector('[data-area="academic"]').dataset.answered,'true');
+  assert.equal(doc.querySelector('[data-area="team"]').dataset.answered,'false');
+});
+
+test('retained sectors use the latest trigger callback and support Space', async () => {
+  const {doc,dom,render,props,events}=await mount();
+  const group=doc.querySelector('g[data-area="skills"]');
+  const updated=[];
+  props.setTriggerValue=(...args)=>updated.push(args);
+  props.data.active='skills';
+  render(props);
+  assert.equal(doc.querySelector('g[data-area="skills"]'),group);
+  group.dispatchEvent(new dom.window.KeyboardEvent('keydown',{key:' ',cancelable:true}));
+  assert.deepEqual(updated,[['area','skills']]);
+  assert.deepEqual(events,[]);
+  assert.equal(group.getAttribute('aria-pressed'),'true');
+});
+
+test('completion ticks follow answered questions and return to grey on reset', async () => {
+  const {doc,render,props}=await mount();
+  assert.equal(doc.querySelectorAll('.completion-tick[stroke="#F5542E"]').length,30);
+  props.data.answered=21;
+  render(props);
+  assert.equal(doc.querySelectorAll('.completion-tick[stroke="#F5542E"]').length,64);
+  props.data.answered=0;
+  render(props);
+  assert.equal(doc.querySelectorAll('.completion-tick[stroke="#F5542E"]').length,0);
+  assert.match(doc.querySelector('[role="status"]').textContent,/0 \/ 21 questions explored/);
 });
 
 test('research-fit mode counts preferences without presenting an official score', async () => {
