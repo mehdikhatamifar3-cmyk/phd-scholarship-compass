@@ -69,18 +69,19 @@ export default function ({parentElement, data, setTriggerValue}) {
       if (notify) state.emit('open',next || 'home');
     };
     for (const card of root.querySelectorAll('.path-card')) {
-      card.querySelector('.card-front').addEventListener('click',() => setActive(card.dataset.stage,true));
-      card.querySelector('.back-home').addEventListener('click',() => setActive(null,true));
+      card.querySelector('.card-front').addEventListener('click',() => state.navigate(card.dataset.stage));
+      card.querySelector('.back-home').addEventListener('click',() => state.navigate(null));
     }
     root.addEventListener('keydown',event => {
       if(event.key==='Escape' && state.active) {
         const previous=state.active;
-        setActive(null,true);
-        root.querySelector(`[data-stage="${previous}"] .card-front`).focus();
+        state.navigate(null,previous);
       }
     });
     state.setActive=setActive;
     root._journey=state;
+    state.motion=journeyMotion(root,state);
+    state.navigate=state.motion.navigate;
   }
   const state=root._journey;
   state.emit=setTriggerValue;
@@ -97,4 +98,134 @@ export default function ({parentElement, data, setTriggerValue}) {
   }
   root.querySelector('.fit-summary').textContent=data.fitStarted ? `${data.fitMet} / 8 preferences described` : '8 areas · one conversation';
   root.querySelector('.scholar-summary').textContent=data.scholarStarted ? `${data.low}–${data.high} / 100 · indicative range` : '4 areas · 21 guided choices';
+  // A component data update keeps the controller. Actual unmounts release it.
+  const motion=state.motion;
+  return () => queueMicrotask(() => { if(!root.isConnected) motion.dispose(); });
+}
+
+function journeyMotion(root,state) {
+  const doc=root.ownerDocument, win=doc.defaultView, html=doc.documentElement;
+  const stages=['about','fit','scholarship'];
+  let busy=false, queued=null, current=null, disposed=false;
+  const reduce=()=>win.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const workspaces='.st-key-about_workspace,.st-key-fit_workspace,.st-key-scholarship_workspace';
+
+  function focusCard(stage) {
+    root.querySelector(`[data-stage="${stage}"] .card-front`)?.focus({preventScroll:true});
+  }
+  function top() {
+    for (const element of [doc.scrollingElement,doc.querySelector('[data-testid="stAppViewContainer"]'),doc.querySelector('[data-testid="stMain"]')]) {
+      if(element && element.scrollTop) element.scrollTop=0;
+    }
+  }
+  function pageReady(next) {
+    if(state.serverActive!==next) return false;
+    if(next===null) return !!doc.querySelector('.landing-nav') && !doc.querySelector(workspaces);
+    const page=doc.querySelector('.st-key-'+next+'_workspace');
+    return !!page && !doc.querySelector('.landing-nav') && doc.querySelectorAll(workspaces).length===1 &&
+      !!page.querySelector(next==='about' ? '.supervisor-photo img' : '[data-testid="stSelectbox"]');
+  }
+  function settled(next,job) {
+    return new Promise(resolve=>{
+      let quiet=0, done=false;
+      const observer=new win.MutationObserver(check);
+      const limit=win.setTimeout(()=>finish(false),1800);
+      function finish(ready) {
+        if(done) return;
+        done=true;
+        observer.disconnect();win.clearTimeout(quiet);win.clearTimeout(limit);
+        job.cancelWait=null;
+        resolve(ready);
+      }
+      function check() {
+        win.clearTimeout(quiet);
+        if(pageReady(next)) quiet=win.setTimeout(()=>finish(pageReady(next)),70);
+      }
+      job.cancelWait=()=>finish(false);
+      observer.observe(doc.body,{subtree:true,childList:true,attributes:true,
+        attributeFilter:['class','style','data-active','data-state']});
+      check();
+    });
+  }
+  function clear(job) {
+    if(current!==job) return;
+    job.cancelWait?.();
+    delete html.dataset.journeyMode;delete html.dataset.journeyFrom;delete html.dataset.journeyTo;
+    html.classList.remove('journey-fade-out','journey-fade-in');
+    current=null;busy=false;
+    if(job.focus && !state.active) focusCard(job.focus);
+    else if(state.active) {
+      const heading=root.querySelector(`[data-stage="${state.active}"] .card-back h2`);
+      if(heading) {heading.tabIndex=-1;heading.focus({preventScroll:true});}
+    }
+    if(queued) {
+      const next=queued;queued=null;
+      navigate(next.stage,next.focus);
+    }
+  }
+  async function fallback(job,update) {
+    html.dataset.journeyMode='fallback';
+    html.classList.add('journey-fade-out');
+    await new Promise(resolve=>win.setTimeout(resolve,130));
+    if(disposed) return;
+    await update();
+    if(disposed || current!==job) return;
+    html.classList.remove('journey-fade-out');
+    html.classList.add('journey-fade-in');
+    await new Promise(resolve=>win.setTimeout(resolve,250));
+    clear(job);
+  }
+  function navigate(stage,focus=null) {
+    const next=stages.includes(stage) ? stage : null;
+    if(next===null && !focus) focus=state.active;
+    if(disposed) return;
+    if(busy) {
+      queued={stage:next,focus};
+      current.transition?.skipTransition();
+      return;
+    }
+    if(next===state.active) return;
+    // Preserve the original forward flip; reduced-motion changes are immediate.
+    if(!state.active || reduce() || !win.requestAnimationFrame) {
+      state.setActive(next,true);
+      if(focus && next===null) focusCard(focus);
+      return;
+    }
+    const job={from:state.active,to:next,focus,transition:null,cancelWait:null,applied:false};
+    busy=true;current=job;
+    html.dataset.journeyFrom=job.from;
+    html.dataset.journeyTo=next || 'home';
+    async function update() {
+      if(disposed) return;
+      if(!job.applied) {job.applied=true;state.setActive(next,true);}
+      const ready=await settled(next,job);
+      if(disposed) return;
+      top();
+      if(!ready) job.transition?.skipTransition();
+    }
+    if(typeof doc.startViewTransition!=='function') {
+      fallback(job,update).catch(()=>clear(job));
+      return;
+    }
+    html.dataset.journeyMode='native';
+    try {
+      const transition=doc.startViewTransition(update);
+      job.transition=transition;
+      transition.ready.catch(()=>{});
+      transition.finished.then(()=>clear(job),()=>clear(job));
+    } catch {
+      update().then(()=>clear(job),()=>clear(job));
+    }
+  }
+  function continueToFit(event) {
+    if(!event.target?.closest?.('.st-key-continue_to_fit button')) return;
+    event.preventDefault();event.stopImmediatePropagation();
+    navigate('fit');
+  }
+  doc.addEventListener('click',continueToFit,true);
+  return {navigate,dispose() {
+    disposed=true;queued=null;
+    doc.removeEventListener('click',continueToFit,true);
+    if(current) {current.transition?.skipTransition();current.cancelWait?.();clear(current);}
+  }};
 }

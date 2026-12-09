@@ -4,13 +4,17 @@ A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatami
 
 ## Install this update
 
-This cumulative update ZIP contains **only files changed or added since version 3.3**, including the recent portrait, typography and dropdown improvements. It can be installed over versions 3.3–3.7. Extract its contents over your existing app/repository root, preserving the `compass/`, `static/` and `tests/` paths. Replace matching files and add the new ones, including **`static/jcu_campus.webp`**, `compass/portrait_data.py` and `compass/dropdown.js`. Keep the existing `requirements.txt` and other files. Both photographs work without a static-file route. Deploy or rerun the updated app, then refresh the page.
+This version 3.9 ZIP contains **only files changed or added since version 3.8**. Install it over your current version 3.8 app, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones. Keep the existing photographs, other app files and `requirements.txt`; no new image upload or dependency is needed. Deploy or rerun the updated app, then refresh the page.
 
 Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
 ## Three cards
 
 Choose **Meet Dr Khatamifar**, **PhD with me** or **Scholarship preparation**. The selected card flips and expands; the other two park in a compact side column. On phones they become two navigation buttons above the open card, stacking on very narrow screens or with enlarged text. Click a parked card to switch, or **All paths** to return. Answers are retained between all three choices.
+
+Returning to the cards now folds the open header back into its card while the other cards move into place. Switching pages coordinates the card movement, outgoing paper, incoming content and background. The transition waits briefly for Streamlit to replace the native workspace, which avoids showing the new header over the previous page. The first opening keeps its existing flip. The profile's Explore my research fit button uses the same coordinated navigation.
+
+Focus returns to the originating card on return, and moves to the new page heading after a switch. A rapid second request keeps its final destination. Reduced-motion preferences skip the added animation. Where the browser's View Transition API is unavailable, a short fade handles the change. No transition runs when answering questions or updating a score. Developer reference: [same-document view transitions](https://developer.chrome.com/docs/web-platform/view-transitions/same-document).
 
 The landing page contains a slim navigation bar and three larger cards. The large hero heading, introduction, repeated research tagline and bottom card hint have been removed. Desktop cards use a wider landing canvas and larger portraits/icons; phones retain a full-width stacked layout. A screen-reader heading supplies the page title without adding visible copy. Save/reopen controls and the footer appear after a card is opened.
 
@@ -108,7 +112,7 @@ After opening any card, the bottom expander exports and restores a JSON profile.
 - `compass/supervisor.py`: the short biography, role, affiliation, research themes and portrait helper.
 - `compass/portrait_data.py`: the embedded display-size JCU portrait.
 - `static/jcu_campus.webp`: the original supplied campus photo used by the landing backdrop.
-- `compass/deck.js` and `compass/deck.css`: the animated cards, routing events, keyboard behaviour and responsive card layout.
+- `compass/deck.js` and `compass/deck.css`: the animated cards, coordinated navigation, keyboard behaviour and responsive card layout. The deck uses Streamlit's light DOM option so the browser can match individual card snapshots; rings retain their isolated styles.
 - `compass/ring.js` and `compass/ring.css`: the two ring modes and interactions.
 - `compass/dropdown.js`: native answer hover scrolling and full-text previews.
 - `compass/style.css` and `.streamlit/config.toml`: the five-colour visual design.
@@ -134,6 +138,7 @@ The Python suite checks the card-controlled workspaces, retained answers and exi
 python -m pip install playwright
 python -m playwright install chromium
 python tests/browser_checks.py
+python tests/motion_checks.py
 ```
 
 These packages are for developer checks only; production still needs only the existing requirements. See `VALIDATION.md` for the checked viewports and behaviours.

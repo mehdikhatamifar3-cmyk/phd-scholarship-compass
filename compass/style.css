@@ -22,6 +22,7 @@ html{font-size:100%;}
 .wordmark-dot{display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--orange);}
 .site-nav a{font-size:var(--type-small);line-height:1.4;text-decoration:none;color:#d0e2eb;border:1px solid #ffffff33;padding:.55rem .85rem;border-radius:2rem;text-align:center;}
 .site-nav a:hover{color:var(--cyan);border-color:var(--cyan);}
+.site-nav{view-transition-name:journey-nav;}
 .st-key-about_workspace,.st-key-fit_workspace,.st-key-scholarship_workspace{--paper-inset:30px;box-sizing:border-box;position:relative;z-index:1;width:calc(100% - 164px);background:#fffdf8;border-radius:0 0 17px 17px;padding:12px var(--paper-inset) 30px;color:#183e57;box-shadow:0 24px 40px #0002;margin-top:-42px;animation:reveal-workspace .55s cubic-bezier(.22,.75,.2,1);overflow:visible;}
 .st-key-about_workspace,.st-key-fit_workspace{margin-left:9px;margin-right:155px;}
 .st-key-scholarship_workspace{margin-left:155px;margin-right:9px;}
@@ -121,3 +122,34 @@ input:not([type="radio"]):not([type="checkbox"]):not([type="file"]),select,texta
 [data-testid="stRadioOption"][data-focus-visible]>div>div:first-child{outline:2px solid var(--cyan);outline-offset:2px;}
 [data-testid="stProgressBarTrack"]{background:#e4f4fa!important;}
 [data-testid="stProgressBarTrack"]>div{background:var(--orange)!important;}
+
+/* Matched snapshots keep cards, paper and the scene together during return
+   and page switches, while Streamlit finishes replacing the native content. */
+:is(.st-key-about_workspace,.st-key-fit_workspace,.st-key-scholarship_workspace){view-transition-name:journey-page;}
+html[data-journey-mode] :is(.st-key-about_workspace,.st-key-fit_workspace,.st-key-scholarship_workspace){animation:none!important;}
+html[data-journey-mode="native"]::view-transition-group(*){animation-duration:.62s;animation-timing-function:cubic-bezier(.22,.75,.2,1);}
+html[data-journey-mode="native"]::view-transition-old(root){animation:journey-scene-out .32s ease both;}
+html[data-journey-mode="native"]::view-transition-new(root){animation:journey-scene-in .48s ease both;}
+html[data-journey-mode="native"]::view-transition-image-pair(journey-about),html[data-journey-mode="native"]::view-transition-image-pair(journey-fit),html[data-journey-mode="native"]::view-transition-image-pair(journey-scholarship){perspective:1200px;}
+html[data-journey-mode="native"]::view-transition-old(journey-about),html[data-journey-mode="native"]::view-transition-old(journey-fit),html[data-journey-mode="native"]::view-transition-old(journey-scholarship){height:100%;object-fit:scale-down;object-position:top center;}
+html[data-journey-from="about"]:not([data-journey-to="home"])::view-transition-new(journey-about),html[data-journey-from="fit"]:not([data-journey-to="home"])::view-transition-new(journey-fit),html[data-journey-from="scholarship"]:not([data-journey-to="home"])::view-transition-new(journey-scholarship){height:100%;object-fit:scale-down;object-position:center;}
+html[data-journey-mode="native"]::view-transition-old(journey-about),html[data-journey-mode="native"]::view-transition-old(journey-fit),html[data-journey-mode="native"]::view-transition-old(journey-scholarship),html[data-journey-mode="native"]::view-transition-old(journey-nav){animation:journey-scene-out .1s ease both;mix-blend-mode:normal;}
+html[data-journey-mode="native"]::view-transition-new(journey-about),html[data-journey-mode="native"]::view-transition-new(journey-fit),html[data-journey-mode="native"]::view-transition-new(journey-scholarship),html[data-journey-mode="native"]::view-transition-new(journey-nav){animation:journey-scene-in .28s .1s ease both;mix-blend-mode:normal;}
+html[data-journey-from="about"]::view-transition-old(journey-about),html[data-journey-from="fit"]::view-transition-old(journey-fit),html[data-journey-from="scholarship"]::view-transition-old(journey-scholarship){animation:journey-card-fold .2s ease-in both;}
+html[data-journey-to="about"]::view-transition-new(journey-about),html[data-journey-to="fit"]::view-transition-new(journey-fit),html[data-journey-to="scholarship"]::view-transition-new(journey-scholarship),html[data-journey-to="home"][data-journey-from="about"]::view-transition-new(journey-about),html[data-journey-to="home"][data-journey-from="fit"]::view-transition-new(journey-fit),html[data-journey-to="home"][data-journey-from="scholarship"]::view-transition-new(journey-scholarship){animation:journey-card-unfold .36s .19s cubic-bezier(.22,.75,.2,1) both;}
+html[data-journey-mode="native"]::view-transition-old(journey-page){animation:journey-paper-out .14s ease both;mix-blend-mode:normal;}
+html[data-journey-mode="native"]::view-transition-new(journey-page){animation:journey-paper-in .3s .12s ease both;mix-blend-mode:normal;}
+html[data-journey-mode="native"]::view-transition-old(journey-page),html[data-journey-mode="native"]::view-transition-new(journey-page){height:auto;object-position:top left;}
+.journey-fade-out .block-container{opacity:0;transform:translateY(6px);transition:opacity .13s ease,transform .13s ease;}
+.journey-fade-in .block-container{animation:journey-fallback-in .25s ease both;}
+@keyframes journey-scene-out{to{opacity:0;}}
+@keyframes journey-scene-in{from{opacity:0;}to{opacity:1;}}
+@keyframes journey-card-fold{to{opacity:0;transform:rotateY(65deg);}}
+@keyframes journey-card-unfold{from{opacity:0;transform:rotateY(-45deg);}to{opacity:1;transform:rotateY(0);}}
+@keyframes journey-paper-out{to{opacity:0;transform:translateY(-10px);}}
+@keyframes journey-paper-in{from{opacity:0;transform:translateY(12px);}to{opacity:1;transform:translateY(0);}}
+@keyframes journey-fallback-in{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+@media(prefers-reduced-motion:reduce){
+ html::view-transition-group(*),html::view-transition-old(*),html::view-transition-new(*){animation:none!important;}
+ .journey-fade-out .block-container{opacity:1;transform:none;transition:none;}
+}

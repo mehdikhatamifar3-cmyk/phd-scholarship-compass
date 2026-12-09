@@ -117,7 +117,7 @@ def restore():
 
 ring=st.components.v2.component('khatamifar_candidate_ring',html='<div id="compass-ring"></div>',css=(ASSETS/'ring.css').read_text(),js=(ASSETS/'ring.js').read_text())
 
-deck=st.components.v2.component('khatamifar_journey_deck',html='<div id="journey-deck-root"></div>',css=(ASSETS/'deck.css').read_text(),js=(ASSETS/'deck.js').read_text())
+deck=st.components.v2.component('khatamifar_journey_deck',html='<div id="journey-deck-root"></div>',css=(ASSETS/'deck.css').read_text(),js=(ASSETS/'deck.js').read_text(),isolate_styles=False)
 
 dropdown_readability=st.components.v2.component('khatamifar_dropdown_readability',html='<span id="dropdown-support" aria-hidden="true"></span>',js=(ASSETS/'dropdown.js').read_text())
 with st.container(key='dropdown_support'):
@@ -152,7 +152,7 @@ if selected_stage:
             with email_col, st.container(key='supervisor_email'):
                 st.link_button('Email me ↗',f'mailto:{EMAIL}',width='stretch')
             st.caption('Include a brief research idea, your CV, academic record and examples of your work in an enquiry.')
-            st.button('Explore my research fit →',on_click=choose_journey,args=('fit',),width='stretch')
+            st.button('Explore my research fit →',key='continue_to_fit',on_click=choose_journey,args=('fit',),width='stretch')
         elif selected_stage=='fit':
             st.caption('These are my preferences for an initial PhD discussion. JCU confirms formal admission, qualification equivalence and scholarship decisions.')
             fit_ring_data={
