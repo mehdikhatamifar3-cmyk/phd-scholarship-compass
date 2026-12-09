@@ -15,7 +15,7 @@ export default function ({parentElement, data, setTriggerValue}) {
           </button>
           <div class="card-back" aria-hidden="true" inert>
             <div class="back-toolbar"><span class="back-step"><i></i>01 / MEET YOUR SUPERVISOR</span><button class="back-home" type="button" aria-label="Back to all cards">← All paths</button></div>
-            <h2>Meet Dr Mehdi Khatamifar.</h2><p>Senior Lecturer in Mechanical Engineering · James Cook University.</p>
+            <h2>Meet Dr Mehdi Khatamifar.</h2><p>Senior Lecturer in Mechanical Engineering · James Cook University.</p><span class="page-header-seam" aria-hidden="true"></span>
           </div>
         </article>
         <article class="path-card fit-card" data-stage="fit" data-state="closed">
@@ -30,14 +30,14 @@ export default function ({parentElement, data, setTriggerValue}) {
           </button>
           <div class="card-back" aria-hidden="true" inert>
             <div class="back-toolbar"><span class="back-step"><i></i>02 / PHD WITH ME</span><button class="back-home" type="button" aria-label="Back to all cards">← All paths</button></div>
-            <h2>Start with your research fit.</h2><p>Explore your interests, technical experience and qualifications. Your ring updates as you go.</p>
+            <h2>Start with your research fit.</h2><p>Explore your interests, technical experience and qualifications. Your ring updates as you go.</p><span class="page-header-seam" aria-hidden="true"></span>
           </div>
         </article>
         <article class="path-card scholarship-card" data-stage="scholarship" data-state="closed">
           <button class="card-front" type="button" aria-label="Open scholarship preparation" aria-expanded="false">
             <span class="card-top"><span>03 / BUILD THE APPLICATION</span><span class="corner-arrow" aria-hidden="true">↗</span></span>
             <span class="card-symbol" aria-hidden="true"><svg viewBox="0 0 90 76"><circle cx="45" cy="38" r="27" fill="none" stroke="currentColor" stroke-width="8" stroke-dasharray="80 10 35 10 25 10" transform="rotate(-90 45 38)"/><path d="m35 39 8 8 15-18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-            <span class="card-title">Scholarship<br>preparation.</span><span class="parked-title">Scholarships</span>
+            <span class="card-title">Scholarship<br>preparation.</span><span class="parked-title">Scholarship</span>
             <span class="card-description">See what is taking shape, what needs work and where to focus next.</span>
             <span class="card-tags"><span>ACADEMICS</span><span>RESEARCH</span><span>IMPACT</span></span>
             <span class="ticket-seam" aria-hidden="true"></span>
@@ -45,7 +45,7 @@ export default function ({parentElement, data, setTriggerValue}) {
           </button>
           <div class="card-back" aria-hidden="true" inert>
             <div class="back-toolbar"><span class="back-step"><i></i>03 / SCHOLARSHIP PREPARATION</span><button class="back-home" type="button" aria-label="Back to all cards">← All paths</button></div>
-            <h2>Build your scholarship picture.</h2><p>Make the detailed selections, explore your indicative range and choose a useful next step.</p>
+            <h2>Build your scholarship picture.</h2><p>Make the detailed selections, explore your indicative range and choose a useful next step.</p><span class="page-header-seam" aria-hidden="true"></span>
           </div>
         </article>
       </div>`;

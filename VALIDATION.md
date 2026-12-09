@@ -1,6 +1,6 @@
-# Version 3.5 validation
+# Version 3.6 validation
 
-Checked 9 December 2026 with Python 3.12.16, Streamlit 1.68.0 and headless Chromium 158.
+Checked 10 December 2026 with Python 3.12.16, Streamlit 1.68.0 and headless Chromium 158.
 
 **64 automated Python/DOM checks passed:**
 
@@ -15,6 +15,7 @@ Checked 9 December 2026 with Python 3.12.16, Streamlit 1.68.0 and headless Chrom
 - The deployment checks run with a red host primary theme. Primary buttons still compute to the app orange, secondary buttons to the app blue; selected radios and progress fills also use orange. This verifies the colour fix independently of the host's theme configuration.
 - The research-fit summary badges are absent, the card uses the new CFD airflow icon, and the profile's research themes appear as plain text.
 - The profile's continuation button opens research fit. Visiting the profile between assessment cards preserves the candidate's selections.
+- All three opened pages have a dotted header seam and a second seam before actions/resources. Browser checks verified full-width alignment with the white page, 18 px dark circular edge cut-outs and decorative `aria-hidden` markers at desktop, tablet, phone and enlarged-text sizes.
 - A selected desktop card expanded from approximately 397 px to 856 px, while the other two narrowed to approximately 129 px and moved into a side column. The opened panel retains its previous width and ring alignment.
 - Selecting a research qualification updated the fit ring to 1/8.
 - Selecting an academic band updated the live scholarship range.
@@ -25,7 +26,7 @@ Checked 9 December 2026 with Python 3.12.16, Streamlit 1.68.0 and headless Chrom
 - Click, Enter, Escape and All paths controls worked.
 - The 390 px phone layout opened all three workspaces without horizontal overflow. The smaller dial stayed within the screen.
 - The 900 px tablet layout stacked the ring and form without horizontal overflow. The profile and both assessment paths also passed overflow checks at 1100, 1099, 760, 500 and 320 px wide.
-- Computed desktop typography was approximately 35.4 px for the expanded card heading, 16 px for its introduction, question labels and inputs, and 14 px for supporting text and ring labels. On a 390 px phone the expanded heading was 28 px, while the same 16/14 px body/form/supporting sizes were retained.
+- Computed desktop typography was approximately 35.5 px for the expanded card heading, 18 px for its introduction, question labels and inputs, and 16 px for supporting text and ring labels. On a 390 px phone the expanded heading was 30 px, while the same 18/16 px body/form/supporting sizes were retained. Dropdown option text and primary action labels were also checked at 18 px.
 - Closed and parked cards did not clip their text at the checked widths. The HTML centre readout stayed within the drawn ring hub.
 - With the root text size enlarged to 200%, landing cards and all three workspaces passed overflow checks at 1440 px and 320 px wide. Compact navigation buttons stacked when needed, and the ring readout remained within its hub. This is a targeted resizing check, not a full accessibility audit.
 - Reduced-motion preference disabled card transitions.
@@ -35,4 +36,4 @@ Desktop landing/open-workspace, phone and tablet layouts were visually inspected
 
 No actual GitHub/Streamlit deployment or Outlook send was performed. The corrected mailto encoding and original scoring rules are retained. Software checks do not verify a candidate's claims or predict scholarship outcomes.
 
-The release ZIP is a cumulative update containing only files added or changed since version 3.3, preserving repository-relative paths and including the version-3.4 fixes. The palette values, typography tokens, score-ring assets, scoring, candidate data and production dependencies are unchanged. The landing layout and card dimensions are updated. Include `compass/portrait_data.py` when deploying; no static-file setup is required for the photo.
+The release ZIP is a cumulative update containing only files added or changed since version 3.3, preserving repository-relative paths and including the recent fixes. The palette values, score-ring calculation, scoring model, candidate data and production dependencies are unchanged. Shared typography, readable form sizing and opened-page perforations are updated. Include `compass/portrait_data.py` when deploying; no static-file setup is required for the photo.

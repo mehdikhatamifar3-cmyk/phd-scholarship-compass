@@ -4,7 +4,7 @@ A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatami
 
 ## Install this update
 
-This cumulative update ZIP contains **only files changed or added since version 3.3**, including the version-3.4 photo and button fixes. It can be installed over version 3.3 or 3.4. Extract its contents over your existing app/repository root, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones, including `compass/portrait_data.py`. Keep the existing `requirements.txt` and other files. The photo no longer requires a static-file route or a separate image upload. Deploy or rerun the updated app, then refresh the page.
+This cumulative update ZIP contains **only files changed or added since version 3.3**, including the recent photo, button and larger-card updates. It can be installed over versions 3.3–3.5. Extract its contents over your existing app/repository root, preserving the `compass/` and `tests/` paths. Replace matching files and add the new ones, including `compass/portrait_data.py`. Keep the existing `requirements.txt` and other files. The photo no longer requires a static-file route or a separate image upload. Deploy or rerun the updated app, then refresh the page.
 
 Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
@@ -55,25 +55,27 @@ The supplied palette is used throughout:
 
 The reference-inspired design uses a charcoal backdrop, a blue supervisor card, a light research-fit card, an orange scholarship card, a perforated divider, perspective tilt and a 3D flip. The chosen path widens while the other two cards park at the edge. Reduced-motion preferences disable transitions. Front faces are keyboard-accessible buttons; Escape returns to all cards when focus is in the card header.
 
+The opened pages now carry the same ticket treatment: a dotted seam with semicircular edge cut-outs below the header and a second seam before the actions or resources. The decorations do not receive focus or intercept clicks. Native form fields, scoring rings and expandable guidance remain usable across the seams.
+
 The PhD card uses a CFD-inspired airflow icon in blue and cyan with an orange accent. Primary buttons are orange with dark text; secondary buttons are blue with white text. Disabled buttons remain muted and keyboard focus uses cyan. These colours, selected radios and progress fills are set explicitly in the app CSS so a different host theme does not turn them red. The summary badges above the research-fit questions have been removed; the preference thresholds remain in the questions and coaching. Research themes in the profile are shown as plain text.
 
 Version 3.1 introduces raised, bevelled ring segments, a recessed centre dial and a fine completion track. The enlarged desktop dial is centred on the white workspace edge, so half extends over the charcoal background. The enquiry dial sits on the right edge and the scholarship dial on the left. On narrower screens the ring stays inside the panel and the form and ring stack vertically. Colours transition smoothly as answers change; unanswered and answered-low areas remain distinct. The small inner ticks show answer completion, while orange intensity shows preparation. Both the wedges and the labelled area buttons support navigation, and score changes are announced to screen readers.
 
 ### Typography
 
-Version 3.2 uses one shared type scale across native forms, cards and rings, informed by the [Web Aloha typography guide](https://webaloha.co/website-typography-guide/). It uses Streamlit's bundled Source Sans font with local fallbacks, without an extra font download.
+One shared type scale covers all three landing cards, their opened pages, native forms and ring labels, informed by the [Web Aloha typography guide](https://webaloha.co/website-typography-guide/). It uses Streamlit's bundled Source Sans font with local fallbacks, without an extra font download.
 
 | Role | Default size at a 16 px browser base |
 |---|---|
 | Landing card titles | Fluid 32–44 px |
-| Expanded card heading | Fluid 28–36 px |
-| Form section heading | Fluid 22–26 px |
-| Expanded card introduction | 16 px |
-| Body, question labels, controls and action buttons | 16 px |
-| Supporting text and ring area labels | 14 px |
-| Short metadata and decorative overlines | 12 px |
+| Expanded card heading | Fluid 30–40 px |
+| Form section heading | Fluid 24–28 px |
+| Expanded card introduction | 18 px |
+| Body, question labels, controls and action buttons | 18 px |
+| Supporting text, compact navigation and ring area labels | 16 px |
+| Short metadata and decorative overlines | 14 px |
 
-Sizes use relative units. Body copy has a 1.6 line height, reading paragraphs are limited to 66 characters' approximate width, and headings use tighter spacing. Cards grow with their text and stack earlier on small screens. The ring keeps its raised orange design; its HTML centre readout and completion line stay readable independently of the SVG size. The scale can be adjusted through the `--type-*` tokens in `compass/style.css`.
+Sizes use relative units. Body copy has a 1.65 line height, reading paragraphs are limited to 62 characters' approximate width, and headings use tighter spacing. The 18/16 px main/supporting sizes are retained on phones. Cards grow with their text, form fields can grow with enlarged text, and columns stack on small screens. The ring keeps its raised orange design; its HTML centre readout and completion line stay readable independently of the SVG size. The scale can be adjusted through the `--type-*` tokens in `compass/style.css`.
 
 ## Run locally
 

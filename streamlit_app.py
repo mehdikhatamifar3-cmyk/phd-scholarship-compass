@@ -33,6 +33,9 @@ def open_journey():
 def choose_journey(stage):
     st.session_state.selected_stage=stage
 
+def ticket_divider():
+    st.markdown('<div class="page-perforation" aria-hidden="true"></div>',unsafe_allow_html=True)
+
 def save_fit(name):
     value=st.session_state['candidate_fit_'+name]
     if name=='interests' and TOPICS[-1] in value and len(value)>1:
@@ -129,6 +132,7 @@ if selected_stage:
                 st.write(BIO)
                 st.markdown('<div class="research-themes">'+''.join(f'<span>{escape(theme)}</span>' for theme in RESEARCH_THEMES)+'</div>',unsafe_allow_html=True)
                 st.write('Explore my research and publications, then bring one problem you would like to investigate.')
+            ticket_divider()
             profile_col,email_col=st.columns([1.5,1],gap='medium')
             profile_col.link_button('View my research & publications ↗',PROFILE,type='primary',width='stretch')
             with email_col, st.container(key='supervisor_email'):
@@ -188,7 +192,8 @@ if selected_stage:
                 with st.expander('What could I strengthen next?'):
                     for check in current_checks:
                         st.markdown(f'**{check.title}** — {check.suggestion}')
-            with st.container(border=True):
+            ticket_divider()
+            with st.container(key='fit_contact'):
                 contact,button_col=st.columns([1.65,1],gap='large')
                 with contact:
                     st.markdown('<div class="section-label">LET’S TALK ABOUT YOUR IDEAS</div>',unsafe_allow_html=True)
@@ -242,6 +247,7 @@ if selected_stage:
                             st.write(item['action'])
                     else:
                         st.write('Your selections describe well-developed preparation in this area. Keep the supporting examples clear and specific.')
+            ticket_divider()
             with st.expander('Shape an engineering project with impact'):
                 st.caption('Make the connection real: a useful problem, a suitable method and a clear group who could use the result.')
                 for name,label,placeholder in [('topic','The problem you want to study','For example: reliable battery cooling in hot conditions'),('benefit','Who could use the findings, and how?','For example: regional energy operators choosing safer cooling designs')]:

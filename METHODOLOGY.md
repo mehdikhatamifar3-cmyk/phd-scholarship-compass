@@ -1,4 +1,4 @@
-# Two-stage planning model — version 3.5
+# Two-stage planning model — version 3.6
 
 Source review: 9 December 2026.
 
@@ -7,6 +7,8 @@ Source review: 9 December 2026.
 Three ticket-style cards provide an introduction and two assessment stages. The blue supervisor card opens a profile panel with a portrait, biography, research themes, JCU profile/publication link and email link. It has no assessment inputs or score ring. The two existing cards open research-fit questions and scholarship preparation.
 
 The minimal landing view shows only the slim navigation bar and enlarged cards. The hero copy, repeated research tagline and card hint are removed. Progress tools and the footer appear after opening a card. The landing canvas expands independently of the opened-workspace width, preserving the existing ring alignment. This changes presentation only.
+
+Version 3.6 applies the same readable type roles throughout: 18 px main text and form labels, 16 px supporting text and compact navigation, and 14 px metadata at a standard 16 px browser root. Text can reflow with user enlargement. Dotted seams and semicircular edge cut-outs separate each opened page's header, main content and action/resource area. These decorative elements do not intercept input or change any preparation strength, question weight or score range.
 
 Opening a card flips its front face and widens the selection while parking the other two cards in a side column. The corresponding native Streamlit workspace appears below the expanded header. Parked cards switch paths, and All paths returns to the landing layout. On mobile, parked cards become short navigation buttons, stacking when space is limited. Animation is disabled for reduced-motion preferences. The display portrait is embedded in the app as a small data URI, without a static route or external image request; the app does not upload candidate data to the research-profile website.
 

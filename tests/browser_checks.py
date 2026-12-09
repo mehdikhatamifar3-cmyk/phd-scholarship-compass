@@ -47,13 +47,13 @@ def main():
         for i in range(cards.count()):
             card=cards.nth(i)
             assert card.evaluate('e=>e.scrollHeight<=e.clientHeight+2'),'Clipped card text'
-            assert card.locator('.card-description').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=16
-            assert card.locator('.card-bottom small').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=14
+            assert card.locator('.card-description').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=18
+            assert card.locator('.card-bottom small').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=16
     def type_sizes(page):
         selectors={'heading':'.path-card[data-state="active"] .card-back h2','body':'.path-card[data-state="active"] .card-back p','label':'[data-testid="stSelectbox"] [data-testid="stWidgetLabel"] p','field':'[data-testid="stSelectbox"] input','helper':'[data-testid="stCaptionContainer"] p','ring_label':'.area-title','ring_note':'.ring-note','ring_progress':'.centre-progress'}
         sizes={name:round(page.locator(selector).first.evaluate('e=>parseFloat(getComputedStyle(e).fontSize)'),2) for name,selector in selectors.items()}
-        assert sizes['body']>=16 and sizes['label']>=16 and sizes['field']>=16,sizes
-        assert all(sizes[name]>=14 for name in ('helper','ring_label','ring_note','ring_progress')),sizes
+        assert sizes['body']>=18 and sizes['label']>=18 and sizes['field']>=18,sizes
+        assert all(sizes[name]>=16 for name in ('helper','ring_label','ring_note','ring_progress')),sizes
         assert sizes['heading']>=sizes['body']*1.5,sizes
         return sizes
     def readout_fits(page):
@@ -66,7 +66,9 @@ def main():
         field.scroll_into_view_if_needed()
         page.wait_for_timeout(150)
         field.locator('..').get_by_role('button',name='Open',exact=True).click()
-        page.get_by_role('option',name=option,exact=True).click()
+        choice=page.get_by_role('option',name=option,exact=True)
+        assert choice.evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=18
+        choice.click()
     def profile_check(page):
         panel=page.locator('.st-key-about_workspace')
         panel.wait_for(timeout=20000)
@@ -82,6 +84,8 @@ def main():
         assert image.evaluate('e=>e.naturalWidth')==320
         primary=panel.get_by_role('link',name='View my research & publications ↗',exact=True)
         secondary=panel.get_by_role('link',name='Email me ↗',exact=True)
+        page.mouse.move(1,1)
+        page.wait_for_timeout(250)
         assert primary.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(245, 84, 46)',primary.evaluate('e=>e.outerHTML')
         assert secondary.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(0, 103, 173)'
         no_overflow(page)
@@ -90,6 +94,17 @@ def main():
         assert cards.count()==2
         for i in range(cards.count()):
             assert cards.nth(i).evaluate('e=>e.scrollHeight<=e.clientHeight+2'),'Clipped parked card text'
+    def ticket_edges(page,stage):
+        panel=page.locator('.st-key-'+stage+'_workspace').bounding_box()
+        header=page.locator('.path-card[data-stage="'+stage+'"] .page-header-seam')
+        action=page.locator('.st-key-'+stage+'_workspace .page-perforation')
+        for seam in (header,action):
+            box=seam.bounding_box()
+            assert abs(box['x']-panel['x'])<3 and abs(box['width']-panel['width'])<3,{'stage':stage,'panel':panel,'seam':box}
+            assert seam.evaluate('e=>getComputedStyle(e).borderTopStyle')=='dotted'
+            assert seam.evaluate('e=>getComputedStyle(e,"::before").backgroundColor')=='rgb(23, 25, 27)'
+            assert seam.evaluate('e=>getComputedStyle(e,"::before").width')=='18px'
+            assert seam.get_attribute('aria-hidden')=='true'
     with tempfile.TemporaryFile(mode='w+t') as log:
         # Reproduce a host whose static route is off and primary theme is red.
         command=[sys.executable,'-m','streamlit','run','streamlit_app.py','--server.headless','true','--server.port',str(args.port),'--server.address','127.0.0.1','--server.enableStaticServing','false','--theme.primaryColor','#BC344C']
@@ -132,6 +147,7 @@ def main():
                 profile_check(page)
                 page.wait_for_timeout(800)
                 parked_cards_fit(page)
+                ticket_edges(page,'about')
                 capture(page,'desktop_about_final')
                 page.get_by_role('button',name='Explore my research fit →',exact=True).click()
                 page.locator('.st-key-fit_workspace').wait_for(timeout=20000)
@@ -146,9 +162,13 @@ def main():
                 capture(page,'desktop_fit_grey')
                 no_overflow(page)
                 desktop_type=type_sizes(page)
+                ticket_edges(page,'fit')
                 assert page.locator('.target-strip').count()==0
                 next_button=page.get_by_role('button',name='Next →',exact=True)
+                page.mouse.move(1,1)
+                page.wait_for_timeout(250)
                 assert next_button.evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(245, 84, 46)'
+                assert next_button.locator('p').evaluate('e=>parseFloat(getComputedStyle(e).fontSize)')>=18
                 assert page.locator('[data-testid="stRadioOption"][data-selected="true"]>div>div:first-child').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(245, 84, 46)'
                 readout_fits(page)
                 choose_option(page,'Your qualification and research background',"Research master's")
@@ -171,6 +191,7 @@ def main():
                 assert page.locator('[data-testid="stProgressBarTrack"]>div').evaluate('e=>getComputedStyle(e).backgroundColor')=='rgb(245, 84, 46)'
                 page.wait_for_timeout(800)
                 scholarship_geometry=dial_geometry(page,'left')
+                ticket_edges(page,'scholarship')
                 no_overflow(page)
                 capture(page,'desktop_scholarship_orange')
                 page.locator('g[data-area="team"] .sector-number').click()
@@ -200,10 +221,12 @@ def main():
                 profile_check(mobile)
                 mobile.wait_for_timeout(800)
                 parked_cards_fit(mobile)
+                ticket_edges(mobile,'about')
                 capture(mobile,'mobile_about_final')
                 mobile.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                 mobile.locator('.st-key-scholarship_workspace').wait_for(timeout=20000)
                 mobile.wait_for_timeout(800)
+                ticket_edges(mobile,'scholarship')
                 capture(mobile,'mobile_scholarship_final')
                 no_overflow(mobile)
                 mobile_dial=mobile.locator('.score-dial').bounding_box()
@@ -211,6 +234,8 @@ def main():
                 readout_fits(mobile)
                 mobile.get_by_role('button',name='Open PhD with me',exact=True).click()
                 mobile.locator('.st-key-fit_workspace').wait_for(timeout=20000)
+                mobile.wait_for_timeout(800)
+                ticket_edges(mobile,'fit')
                 no_overflow(mobile)
                 mobile_type=type_sizes(mobile)
                 capture(mobile,'mobile_fit_final')
@@ -219,6 +244,7 @@ def main():
                 tablet.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                 tablet.locator('.score-dial').wait_for(timeout=20000)
                 tablet.wait_for_timeout(800)
+                ticket_edges(tablet,'scholarship')
                 no_overflow(tablet)
                 capture(tablet,'tablet_scholarship_final')
                 responsive=[]
@@ -234,12 +260,14 @@ def main():
                     viewport.locator('.score-dial').wait_for(timeout=20000)
                     viewport.wait_for_timeout(800)
                     parked_cards_fit(viewport)
+                    ticket_edges(viewport,'fit')
                     no_overflow(viewport)
                     readout_fits(viewport)
                     viewport.get_by_role('button',name='Open scholarship preparation',exact=True).click()
                     viewport.locator('.st-key-scholarship_workspace .score-dial').wait_for(timeout=20000)
                     viewport.wait_for_timeout(800)
                     no_overflow(viewport)
+                    ticket_edges(viewport,'scholarship')
                     readout_fits(viewport)
                     responsive.append(width)
                     viewport.close()
@@ -256,11 +284,13 @@ def main():
                     profile_check(large)
                     large.wait_for_timeout(800)
                     parked_cards_fit(large)
+                    ticket_edges(large,'about')
                     for name,workspace in (('Open PhD with me','fit'),('Open scholarship preparation','scholarship')):
                         large.get_by_role('button',name=name,exact=True).click()
                         large.locator('.st-key-'+workspace+'_workspace .score-dial').wait_for(timeout=20000)
                         large.wait_for_timeout(800)
                         parked_cards_fit(large)
+                        ticket_edges(large,workspace)
                         no_overflow(large)
                         readout_fits(large)
                     capture(large,f'text_200_percent_{width}')
