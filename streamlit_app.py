@@ -278,3 +278,4 @@ with method_tab:
 
 st.divider()
 st.caption("A guide for reflection and discussion. Independent of James Cook University. No scholarship outcome is implied.")
+
