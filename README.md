@@ -1,6 +1,6 @@
 # PhD with Dr Mehdi Khatamifar
 
-A simpler, personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatamifar at JCU](https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2).
+A personal Streamlit app for candidates considering a PhD with [Dr Mehdi Khatamifar at JCU](https://portfolio.jcu.edu.au/researchers/mehdi.khatamifar2), presented as two animated ticket-style cards.
 
 ## Install this update
 
@@ -9,6 +9,8 @@ This update ZIP contains **only changed and new files**. Extract its contents ov
 Commit the changed files to GitHub. Streamlit Community Cloud will pick up the repository update. The entry point remains **`streamlit_app.py`** and the tested runtime is **Python 3.12 / Streamlit 1.68.0**. No new Python dependencies, secrets or API keys are required.
 
 ## Two stages
+
+Choose **PhD with me** or **Scholarship preparation** from the landing cards. The selected card flips and expands; the other moves to a narrow position at the side. Its questions and live ring appear in a connected workspace below the expanded header. Click the parked card to switch, or **Both paths** to return. Answers are retained between paths.
 
 ### 1. PhD with me
 
@@ -27,7 +29,7 @@ The email button prepares an editable enquiry to **mehdi.khatamifar2@jcu.edu.au*
 
 ### 2. Scholarship preparation
 
-The second tab restores the original **21 detailed option-based questions**, viewed one area at a time: qualifications, GPA, thesis and outputs; research experience and skills; project quality and impact; and supervision and resources. The four published category maxima remain 50/20/15/15, and the original planning calculations are restored. The newer palette, compact ring, progress indicators and previous/next controls keep the flow clear. Improvement suggestions, project help and the scoring explanation are collapsed by default.
+The scholarship card opens the original **21 detailed option-based questions**, viewed one area at a time: qualifications, GPA, thesis and outputs; research experience and skills; project quality and impact; and supervision and resources. The four published category maxima remain 50/20/15/15, and the planning calculations are unchanged. The compact ring, progress indicators and previous/next controls keep the flow clear. Improvement suggestions, project help and the scoring explanation are collapsed by default.
 
 Stage 1 preferences are separate from JCU's formal admission and scholarship rules. Counts of papers, technical skills and a green enquiry ring do not automatically award scholarship points or establish eligibility.
 
@@ -43,7 +45,7 @@ The supplied palette is used throughout:
 | Cyan | `#00AEDE` |
 | Blue | `#0067AD` |
 
-The design has two main tabs, no sidebar form, shorter panels, compact ring legends, responsive styles and light motion. Reduced-motion preferences are respected.
+The reference-inspired design uses a charcoal backdrop, a light research-fit card, an orange scholarship card, a perforated divider, perspective tilt and a 3D flip. The chosen path widens while the other card parks at the edge. On phones, the parked card becomes a compact bar above the selected path. Reduced-motion preferences disable transitions. Front faces are keyboard-accessible buttons; Escape returns to both cards when focus is in the card header.
 
 ## Run locally
 
@@ -63,6 +65,7 @@ The bottom expander exports and restores a JSON profile. Data remains in the app
 - `compass/candidate.py`: supervisor preferences, research topics, fit logic, email encoding and profile validation.
 - `compass/content.py` and `compass/engine.py`: original detailed scholarship options, coaching and planning calculations.
 - `streamlit_app.py`: the two-stage workflow.
+- `compass/deck.js` and `compass/deck.css`: the animated cards, routing events, keyboard behaviour and responsive card layout.
 - `compass/ring.js` and `compass/ring.css`: the two ring modes and interactions.
 - `compass/style.css` and `.streamlit/config.toml`: the five-colour visual design.
 
@@ -74,14 +77,22 @@ The personal enquiry stage remains separate from the restored scholarship questi
 python -m unittest discover -s tests -v
 ```
 
-Optional ring DOM checks, for development only:
+Optional card and ring DOM checks, for development only:
 
 ```bash
 npm install --no-save jsdom
-node --test tests/test_ring.cjs
+node --test tests/test_ring.cjs tests/test_deck.cjs
 ```
 
-The Python suite includes the new enquiry journey and the retained general-planner compatibility tests. See `VALIDATION.md` for tested behaviour and the browser-review limitation.
+The Python suite checks the card-controlled workspaces, retained answers and existing planning model. For an optional real-browser check:
+
+```bash
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser_checks.py
+```
+
+These packages are for developer checks only; production still needs only the existing requirements. See `VALIDATION.md` for the checked viewports and behaviours.
 
 ## Sources
 

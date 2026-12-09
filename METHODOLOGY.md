@@ -1,6 +1,12 @@
-# Two-stage planning model — version 2.1
+# Two-stage planning model — version 3
 
 Source review: 9 December 2026.
+
+## Card navigation
+
+Two ticket-style cards replace the tab bar. Opening a card flips its front face and widens the selection while parking the other card at the side. The relevant native Streamlit questions and existing live ring appear in a connected workspace below the expanded header. The parked card switches paths, and Both paths returns to the landing layout. On mobile, the parked card becomes a short bar. Animation is disabled for reduced-motion preferences.
+
+This is a presentation and navigation update. The enquiry preferences, original scholarship calculations, corrected mailto encoding and schema-3 profiles are unchanged. Answer dictionaries are kept independently of the visible widgets so switching cards does not discard selections.
 
 ## Stage 1: the personal enquiry profile
 

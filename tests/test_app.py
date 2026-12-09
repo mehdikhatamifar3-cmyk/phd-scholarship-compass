@@ -1,4 +1,4 @@
-"""Checks for the personal enquiry journey and the separate scholarship stage."""
+"""Checks for card-controlled enquiry and scholarship workspaces."""
 from pathlib import Path
 import unittest
 from streamlit.testing.v1 import AppTest
@@ -9,15 +9,27 @@ APP=Path(__file__).resolve().parents[1]/'streamlit_app.py'
 class AppTests(unittest.TestCase):
     def setUp(self):
         self.app=AppTest.from_file(str(APP),default_timeout=20).run()
+        self.select_stage('fit')
+
+    def select_stage(self,stage):
+        self.app.session_state['selected_stage']=stage
+        self.app.run()
 
     def clean(self):
         self.assertEqual(len(self.app.exception),0,str(self.app.exception))
 
-    def test_only_two_main_tabs_and_no_sidebar_form(self):
+    def test_landing_hides_workspaces_until_a_card_is_selected(self):
+        landing=AppTest.from_file(str(APP),default_timeout=20).run()
+        self.assertEqual(len(landing.tabs),0)
+        self.assertEqual(len(landing.selectbox),0)
+        self.assertIsNone(landing.session_state['selected_stage'])
+        self.assertEqual(len(landing.exception),0)
+
+    def test_selected_fit_workspace_has_no_scholarship_form_or_sidebar(self):
         self.clean()
-        self.assertEqual([t.label for t in self.app.tabs],['1 · PhD with me','2 · Scholarship preparation'])
+        self.assertEqual(len(self.app.tabs),0)
         self.assertEqual(len(self.app.sidebar.selectbox),0)
-        self.assertEqual(len([s for s in self.app.selectbox if s.key.startswith('candidate_scholar_')]),6)
+        self.assertEqual(len([s for s in self.app.selectbox if s.key.startswith('candidate_scholar_')]),0)
 
     def test_complete_enquiry_path(self):
         a=self.app
@@ -49,6 +61,7 @@ class AppTests(unittest.TestCase):
         self.clean()
 
     def test_scholarship_selection_survives_area_navigation(self):
+        self.select_stage('scholarship')
         a=self.app
         a.selectbox(key='candidate_scholar_grades').select('strong').run()
         a.radio(key='scholar_area').set_value('project').run()
@@ -61,13 +74,16 @@ class AppTests(unittest.TestCase):
     def test_reset_clears_both_stages(self):
         a=self.app
         a.selectbox(key='candidate_fit_degree').select('honours').run()
+        self.select_stage('scholarship')
         a.selectbox(key='candidate_scholar_grades').select('strong').run()
         next(b for b in a.button if b.label=='Start fresh').click().run()
         self.assertEqual(a.session_state['candidate'],new_candidate())
+        self.assertIsNone(a.session_state['selected_stage'])
         self.clean()
 
     def test_all_original_scholarship_questions_are_available_one_area_at_a_time(self):
         from compass.content import QUESTIONS
+        self.select_stage('scholarship')
         a=self.app
         seen=set()
         for area in ('academic','skills','project','team'):
@@ -79,12 +95,24 @@ class AppTests(unittest.TestCase):
         self.clean()
 
     def test_next_and_previous_scholarship_area_buttons(self):
+        self.select_stage('scholarship')
         a=self.app
         a.selectbox(key='candidate_scholar_qualification').select('4').run()
         a.button(key='scholar_next').click().run()
         self.assertEqual(a.session_state['scholar_area'],'skills')
         a.button(key='scholar_previous').click().run()
         self.assertEqual(a.selectbox(key='candidate_scholar_qualification').value,'4')
+        self.clean()
+
+    def test_switching_cards_keeps_answers_in_both_workspaces(self):
+        a=self.app
+        a.selectbox(key='candidate_fit_degree').select('honours').run()
+        self.select_stage('scholarship')
+        a.selectbox(key='candidate_scholar_grades').select('strong').run()
+        self.select_stage('fit')
+        self.assertEqual(a.selectbox(key='candidate_fit_degree').value,'honours')
+        self.select_stage('scholarship')
+        self.assertEqual(a.selectbox(key='candidate_scholar_grades').value,'strong')
         self.clean()
 
     def test_live_update_keeps_enquiry_details_without_inventing_scholarship_answers(self):

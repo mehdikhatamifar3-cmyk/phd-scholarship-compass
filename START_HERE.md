@@ -7,11 +7,13 @@
 
 Entry point: **`streamlit_app.py`**. Python: **3.12**. No new dependencies or secrets.
 
-The app now has two main tabs:
+The app now opens with two animated cards:
 
 - **PhD with me:** a short fit check for research with Dr Mehdi Khatamifar, followed by an editable email enquiry for a discussion and online interview.
 - **Scholarship preparation:** the original detailed selection options are restored, one area at a time, within the newer design.
 
+Click a card to flip and expand it. The other card moves aside, and the selected path's details and score ring appear below its header. Use the parked card to switch, or **Both paths** to return. Your answers are kept.
+
 Your orange, yellow, green, cyan and blue palette is used throughout. Detailed explanations and progress controls are tucked into expanders.
 
-Version 2.1 also fixes email spacing in Outlook, labels the publication field **Number of published journal papers**, and points information prompts to JCU's website.
+Version 3 retains the corrected email spacing, **Number of published journal papers** field, JCU website guidance and original detailed scholarship options. The redesign changes presentation and navigation, not the scoring rules.
